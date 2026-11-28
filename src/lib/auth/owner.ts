@@ -18,9 +18,11 @@ export function assertOwnerUser(
 ): void {
   // Jangan sertakan daftar owner di pesan/error response.
   if (user.emailVerified !== true) {
+    console.warn(JSON.stringify({ level: "warn", scope: "auth.owner_denied", reason: "email_unverified" }));
     throw new APIError("FORBIDDEN", { message: "Email belum terverifikasi." });
   }
   if (!isAllowedOwnerEmail(user.email, ownerEmails)) {
+    console.warn(JSON.stringify({ level: "warn", scope: "auth.owner_denied", reason: "not_owner" }));
     throw new APIError("FORBIDDEN", { message: "Akun ini tidak memiliki akses." });
   }
 }

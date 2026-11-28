@@ -44,3 +44,30 @@ test("database hook rejects unverified email and non-owner without leaking the a
 test("database hook allows a verified owner", () => {
   assert.doesNotThrow(() => assertOwnerUser({ email: " owner@EXAMPLE.com ", emailVerified: true }, OWNERS));
 });
+
+test("owner denial logs reason only, never email or name", () => {
+  const originalWarn = console.warn;
+  const logs: string[] = [];
+  console.warn = (...args: Parameters<typeof console.warn>) => {
+    logs.push(args.map((arg) => String(arg)).join(" "));
+  };
+
+  try {
+    const nonOwner = { email: "intruder@example.com", name: "Nama Rahasia", emailVerified: true };
+    const unverified = { email: "owner@example.com", name: "Nama Rahasia", emailVerified: false };
+
+    assert.throws(() => assertOwnerUser(nonOwner, OWNERS));
+    assert.throws(() => assertOwnerUser(unverified, OWNERS));
+
+    assert.equal(logs.length, 2);
+    assert.deepEqual(logs.map((line) => JSON.parse(line)), [
+      { level: "warn", scope: "auth.owner_denied", reason: "not_owner" },
+      { level: "warn", scope: "auth.owner_denied", reason: "email_unverified" },
+    ]);
+    assert.equal(logs.join(" ").includes("intruder@example.com"), false);
+    assert.equal(logs.join(" ").includes("owner@example.com"), false);
+    assert.equal(logs.join(" ").includes("Nama Rahasia"), false);
+  } finally {
+    console.warn = originalWarn;
+  }
+});

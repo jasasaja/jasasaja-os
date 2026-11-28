@@ -1,5 +1,6 @@
 import { auth } from "../../../../../lib/auth/index.ts";
 import { jsonApiError } from "../../../../../lib/http/api-error.ts";
+import { safeError } from "../../../../../lib/log/safe-error.ts";
 
 // Titik masuk login dari browser (tanpa UI/Client Component baru).
 export async function GET(request: Request): Promise<Response> {
@@ -18,7 +19,8 @@ export async function GET(request: Request): Promise<Response> {
       return jsonApiError(503, "SERVICE_UNAVAILABLE", "Google Login belum dikonfigurasi.");
     }
     return Response.redirect(result.url, 302);
-  } catch {
+  } catch (error) {
+    console.error(JSON.stringify({ level: "error", scope: "auth.google.start", ...safeError(error) }));
     return jsonApiError(401, "UNAUTHENTICATED", "Autentikasi Google gagal. Silakan coba lagi.");
   }
 }
