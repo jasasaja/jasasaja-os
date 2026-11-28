@@ -10,11 +10,11 @@ const nextConfig: NextConfig = {
     ? {
         async rewrites() {
           return {
-            // beforeFiles mendahului halaman catch-all App Router. Health dikecualikan
-            // eksplisit agar rute yang sudah dimigrasi selalu menang atas proxy.
+            // beforeFiles mendahului halaman catch-all App Router. Health dan auth
+            // dikecualikan eksplisit agar rute yang sudah dimigrasi selalu menang atas proxy.
             beforeFiles: [
               {
-                source: '/api/:path((?!health(?:/|$)).*)',
+                source: '/api/:path((?!(?:health|auth)(?:/|$)).*)',
                 destination: 'http://127.0.0.1:3001/api/:path',
               },
             ],
