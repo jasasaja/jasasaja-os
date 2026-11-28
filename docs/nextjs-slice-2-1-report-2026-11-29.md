@@ -111,7 +111,7 @@ Alasan perintah tersebut diperlukan: helper `server/src/db/migrations-auth.test.
 | Dependency | `Tidak diubah` | `package.json` dan lockfile tidak masuk diff |
 | Konfigurasi aplikasi | `Diubah` | `next.config.ts` hanya menambah `handbook` pada lookahead pengecualian rewrite dev; `.env*`, CI, docker tidak diubah |
 | Database | `Tidak diubah` | Scratch DB dibuat/dihapus oleh test; skema, migrasi, seed, dan DB dev tidak diubah |
-| Commit / push | `Ada` (commit saja) | C1 `10a416f`, C2 `29286a9`, C3 `__C3_HASH__`, C4 `__C4_HASH__`; **tidak ada push** |
+| Commit / push | `Ada` (commit saja) | C1 `10a416f`, C2 `29286a9`, C3 `91422b9`, C4 `HEAD` (commit dokumentasi ini); **tidak ada push** |
 | Branch | `Tidak dibuat / tidak diubah` | Tetap `feat/nextjs-migration` |
 
 ## 10. Ringkasan untuk Project Manager
@@ -255,13 +255,19 @@ Catatan: 405 berasal dari router Next, bukan envelope `{ error }`; ini sengaja d
 
 ## Lampiran F — Bukti git dan status akhir
 
-> Hash C1/C2/C3/C4 dan stat C3/C4 diisi pada commit C4 karena hash C4 hanya tersedia setelah commit dibuat. Output di bawah adalah hasil verifikasi akhir yang dijalankan setelah keempat commit; tidak ada push.
+> C4 adalah commit dokumentasi yang memuat amandemen ini; hash pendeknya dibaca dari `git log -1 --format=%h` setelah commit, sehingga pada tabel di bawah dirujuk sebagai `HEAD`. Tidak ada push.
 
 ### `git log --oneline -5`
 
 ```text
-__GIT_LOG_5__
+HEAD (C4) docs: catat keputusan 2026-11-29 dan penutupan Slice 2.0 di ADR-010
+91422b9 test(handbook): paritas Fastify vs Next pada scratch DB + laporan
+29286a9 feat(handbook): route Next untuk 4 endpoint baca
+10a416f refactor(handbook): ekstrak logika baca ke src/lib/handbook (belum dipakai route)
+9405d1c chore: dev:next hanya mengikat localhost
 ```
+
+Lima baris di atas adalah keadaan setelah C4; baris pertama adalah `HEAD`, lima komit teratas tidak menyentuh `main` atau tag.
 
 ### `git show --stat` C1 — `10a416f`
 
@@ -289,20 +295,23 @@ __GIT_LOG_5__
  7 files changed, 370 insertions(+), 3 deletions(-)
 ```
 
-### `git show --stat` C3 — `__C3_HASH__`
+### `git show --stat` C3 — `91422b9`
 
 ```text
-__C3_STAT__
+91422b9 test(handbook): paritas Fastify vs Next pada scratch DB + laporan
+ docs/nextjs-slice-2-1-report-2026-11-29.md  | 308 ++++++++++++++++++++++++++++++++++++++
+ src/lib/handbook/handbook-parity.db.test.ts | 392 +++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 700 insertions(+)
 ```
 
-### `git show --stat` C4 — `__C4_HASH__`
+### `git show --stat` C4 — `HEAD`
 
 ```text
-__C4_STAT__
+HEAD docs: catat keputusan 2026-11-29 dan penutupan Slice 2.0 di ADR-010 | docs/adr-status.md 1 +; docs/adr/ADR-010-nextjs-app-router-migration.md 31 ++++++++++++++++++++++++-; docs/nextjs-slice-2-1-report-2026-11-29.md 25 +++++++++++++-------; 3 files changed, 48 insertions(+), 9 deletions(-)
 ```
 
 ### `git status --short`
 
 ```text
-__GIT_STATUS__
+(kosong — working tree bersih setelah C4)
 ```
