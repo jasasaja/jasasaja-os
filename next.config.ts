@@ -2,6 +2,10 @@ import type { NextConfig } from 'next';
 
 const isDevelopment = process.env.NODE_ENV === 'development';
 
+// Modul yang sudah punya Route Handler Next tidak lagi diproxy ke Fastify di dev.
+// Pengecualian per PREFIX modul; bukan forwarder/registry baru.
+export const DEV_API_REWRITE_SOURCE = '/api/:path((?!(?:health|auth|handbook)(?:/|$)).*)';
+
 const nextConfig: NextConfig = {
   typescript: {
     tsconfigPath: './tsconfig.next.json',
@@ -10,11 +14,12 @@ const nextConfig: NextConfig = {
     ? {
         async rewrites() {
           return {
-            // beforeFiles mendahului halaman catch-all App Router. Health dan auth
-            // dikecualikan eksplisit agar rute yang sudah dimigrasi selalu menang atas proxy.
+            // beforeFiles mendahului halaman catch-all App Router. Health, auth, dan
+            // handbook dikecualikan eksplisit agar rute yang sudah dimigrasi selalu menang
+            // atas proxy. `handbookx`/`healthx` sengaja TETAP ter-proxy.
             beforeFiles: [
               {
-                source: '/api/:path((?!(?:health|auth)(?:/|$)).*)',
+                source: DEV_API_REWRITE_SOURCE,
                 destination: 'http://127.0.0.1:3001/api/:path',
               },
             ],
