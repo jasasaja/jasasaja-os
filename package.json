@@ -11,7 +11,7 @@
     "dev:api": "tsx watch --env-file-if-exists=.env server/src/server.ts",
     "api": "tsx --env-file-if-exists=.env server/src/server.ts",
     "build": "vite build",
-    "dev:next": "next dev --port 3100",
+    "dev:next": "next dev --port 3100 --hostname localhost",
     "build:next": "next build",
     "start:next": "next start --port 3100",
     "preview": "vite preview",
