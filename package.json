@@ -19,6 +19,7 @@
     "lint": "tsc --noEmit && tsc --noEmit -p server/tsconfig.json",
     "typecheck": "tsc --noEmit && tsc --noEmit -p server/tsconfig.json",
     "test": "tsx --test $(find src server/src -name '*.test.ts' -type f | sort)",
+    "test:full": "node --env-file-if-exists=.env -e 'process.env.IT_ADMIN_DATABASE_URL ||= process.env.DATABASE_URL; const {spawnSync}=require(\"node:child_process\"); const r=spawnSync(\"npm\",[\"test\"],{stdio:\"inherit\",env:process.env}); process.exit(r.status??1)'",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx --env-file-if-exists=.env server/src/db/seed/seed.ts"
