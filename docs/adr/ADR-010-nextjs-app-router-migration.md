@@ -1,6 +1,6 @@
 # ADR-010: Migrasi ke Next.js App Router
 
-- **Status:** **Accepted** — keputusan arsitektur disetujui pengguna 2026-11-27; **Amandemen 2026-11-27** menetapkan Usulan B, revisi Slice 0/Slice 5, dan OD-TEST; **Amandemen 2026-11-28** menetapkan OD-001 (migrasi) = **Decided** (Next.js 16.4.x, Node 24, TypeScript 7/CLI dengan fallback 6.x, Better Auth; OD-002 migrasi tetap Open); **Amandemen 2026-11-29** menetapkan Learning ditunda dan urutan Slice 2 = Handbook, Slice 3 = Projects (OD-002 tetap Open); **Amandemen 2026-11-29 (2)** mencatat penutupan Slice 2.0, hasil Slice 2.1, dan keputusan lanjutan (OD-002 tetap Open); **Amandemen 2026-11-29 (3)** mencatat penutupan Slice 3.1 dan keputusan urutan sub-slice baca → mutasi (saat itu OD-002 masih Open); **Amandemen 2026-11-29 (4)** menetapkan **OD-002 (migrasi) = Decided sebagian — 2026-11-29**: strategi pool Neon, CI, dan kesiapan checklist staging diputuskan, sedangkan hosting production final masih menunggu klarifikasi lisensi komersial Vercel Hobby vs Pro. **Accepted/Decided = keputusan arsitektur; TIDAK memberi izin implementasi slice, instalasi dependency, atau deploy.** Push branch/tag checkpoint diizinkan eksplisit pada M0c setelah secret scan bersih; repo tetap PUBLIC. Tiap slice implementasi tetap butuh izin sendiri. ADR-002 dan ADR-004 ditandai `Accepted — superseded in part by ADR-010` di `docs/adr-status.md`; ADR-001, ADR-003, ADR-005–ADR-009 tetap `Accepted`.
+- **Status:** **Accepted** — keputusan arsitektur disetujui pengguna 2026-11-27; **Amandemen 2026-11-27** menetapkan Usulan B, revisi Slice 0/Slice 5, dan OD-TEST; **Amandemen 2026-11-28** menetapkan OD-001 (migrasi) = **Decided** (Next.js 16.4.x, Node 24, TypeScript 7/CLI dengan fallback 6.x, Better Auth; OD-002 migrasi tetap Open); **Amandemen 2026-11-29** menetapkan Learning ditunda dan urutan Slice 2 = Handbook, Slice 3 = Projects (OD-002 tetap Open); **Amandemen 2026-11-29 (2)** mencatat penutupan Slice 2.0, hasil Slice 2.1, dan keputusan lanjutan (OD-002 tetap Open); **Amandemen 2026-11-29 (3)** mencatat penutupan Slice 3.1 dan keputusan urutan sub-slice baca → mutasi (saat itu OD-002 masih Open); **Amandemen 2026-11-29 (4)** menetapkan **OD-002 (migrasi) = Decided sebagian — 2026-11-29**: strategi pool Neon, CI, dan kesiapan checklist staging diputuskan, sedangkan hosting production final masih menunggu klarifikasi lisensi komersial Vercel Hobby vs Pro. **Accepted/Decided = keputusan arsitektur; TIDAK memberi izin implementasi slice, instalasi dependency, atau deploy.** Push branch/tag checkpoint diizinkan eksplisit pada M0c setelah secret scan bersih; repo tetap PUBLIC. Tiap slice implementasi tetap butuh izin sendiri. ADR-002 dan ADR-004 ditandai `Accepted — superseded in part by ADR-010` di `docs/adr-status.md`; ADR-001, ADR-003, ADR-005–ADR-009 tetap `Accepted`; **Amandemen 2026-11-30** mencatat penutupan Tahap B (staging baca-saja) dan bukti uji manual pengguna, dengan sign-off production **belum terpenuhi**.
 - **Tanggal:** 2026-11-27
 - **Sumber:** Keputusan pengguna 2026-11-27 untuk memindahkan aplikasi ke Next.js (App Router) yang di-deploy ke Vercel; [`docs/change-control.md`](../change-control.md) gate arsitektur & dependency; [`docs/adr-status.md`](../adr-status.md); [`docs/od-002-deploy-constraint.md`](../od-002-deploy-constraint.md); inspeksi kode aktual di `src/`, `server/src/`, `package.json`, dan `server/src/db/`.
 - **Checkpoint:** tag anotasi `pre-nextjs-migration` pada HEAD `main` `d40df91e04e4eaddc88917e4e47c0cc10be9fce8`; branch `feat/nextjs-migration` dan tag tersebut di-push ke `origin` pada 2026-11-27 (M0c, langkah 4) setelah secret scan history bersih. Repo tetap PUBLIC.
@@ -238,6 +238,62 @@ Status ADR lain tidak diubah; Slice 2.2/2.3/3.2/3.3 tetap menunggu izin masing-m
 - `npm run test:full` **118 pass / 0 skipped** pada C1, C2, dan C3; typecheck, lint, `build`, dan `build:next` lulus. `build:next` juga lulus pada salinan repo tanpa `.env` dan tanpa secret.
 - Rincian versi, advisory, diff, trigger CI sebelum/sesudah, dan bukti per-commit ada di [`docs/s4-0-report-2026-11-29.md`](../s4-0-report-2026-11-29.md).
 
+## Amandemen 2026-11-30 — Tahap B (staging baca-saja) ditutup
+
+Pengguna menutup Tahap B pada 2026-11-29/30 setelah uji manual pada staging. Amandemen ini **hanya dokumentasi**: tidak memberi izin mutasi, deploy baru, perubahan kode/dependency/konfigurasi/CI/`.env*`/database/docker, push, merge, rebase, reset, `main`, atau tag, dan **tidak menyatakan sign-off production terpenuhi**. **OD-002 (migrasi) = Decided sebagian**: pooling/staging **Decided**; hosting production final tetap bergantung pada klarifikasi lisensi komersial Vercel Hobby vs Pro. Status ADR lain tidak diubah.
+
+### a. Ringkasan bukti uji manual pengguna 2026-11-29/30 (apa adanya)
+
+- **Staging:** `https://jasasaja-os.vercel.app` (Vercel Hobby, data palsu `[SEED]`). Production Branch **sementara** = `feat/nextjs-migration`; deploy produksi dibangun dari commit `a3d1b92` (**Ready**, 34 detik).
+- **CI:** GitHub run **#4** pada `a3d1b92`: sukses, tests **118 / pass 118 / skipped 0** — bukti pertama CI berjalan; sebelumnya **0 run** karena trigger hanya `main`. Annotation: `actions/checkout@v4` dan `actions/setup-node@v4` menargetkan Node 20 tetapi dipaksa Node 24 (**peringatan, bukan error**).
+- **Database:** Neon Free, region Singapore (`aws-ap-southeast-1`), **Postgres 18.7** (lokal dan CI memakai **16** — ketidaksamaan versi, lihat butir c). Migrasi diterapkan via alamat **DIRECT**: **3 dari 3** migrasi tercatat, indeks `handbook_item_versions_one_approved_uidx` ada, **15 tabel** (11 domain + 4 auth). Seed data palsu diterapkan: 2 kategori, 2 item Handbook, 2 versi, 2 proyek, 2 milestone, 2 task; akun login awal **0**. File sementara `.env.staging` dan `.env.vercel` sudah dihapus.
+- **`DATABASE_URL` di Vercel:** memakai endpoint **pooled** dengan `sslmode=verify-full` (menggantikan `require` karena peringatan `pg-connection-string` tentang perubahan semantik di `pg` v9). Nilai connection string tidak dicetak.
+- **Uji tanpa login (curl):** `/api/health` **200**; `/api/auth/me`, `/api/handbook/categories`, `/api/projects` → **401 UNAUTHENTICATED**; `/api/tidak-ada` → **404 JSON**.
+- **Uji login nyata di HTTPS:** login Google owner berhasil dan kembali ke aplikasi; `/api/auth/me`, `/handbook`, dan `/projects` dilaporkan pengguna berjalan "aman".
+- **Atribut cookie sesi di HTTPS** (DevTools → Storage → Cookies), diisi pengguna: nama cookie (pola saja, tanpa nilai): `[https://jasasaja-os.vercel.app/]`; `Secure`: **tercentang**; `HttpOnly`: **tercentang**; `SameSite`: **Lax**; `Path`: `/`. Nilai cookie tidak dilaporkan/dicetak.
+- **Variabel Vercel:** cakupan Preview sudah dihapus dari keenam variabel: **sudah**. Label Sensitive pada `DATABASE_URL`, `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_SECRET`: **sudah** (catatan pengguna tertulis `sudahu`).
+- **Keputusan pengguna:** staging tetap di paket gratis (D1); **Tahap B dipilih sebelum mutasi**.
+
+Butir di atas adalah laporan uji manual pengguna apa adanya; amandemen ini tidak menjalankan pengujian ulang, perintah ke Vercel/Neon, atau pemeriksaan lanjutan.
+
+### b. Syarat sign-off production — status per 2026-11-30
+
+| # | Syarat | Status | Bukti / catatan |
+|---:|---|---|---|
+| 1 | `Secure` di HTTPS | **Lulus** | DevTools → Storage → Cookies pada `https://jasasaja-os.vercel.app`: `Secure` **tercentang**. Ini hanya status untuk syarat ini; bukan sign-off production. |
+| 2 | Nasib Learning (dimigrasi ke Next atau disembunyikan dari UI) | **Terbuka** | Belum diputuskan; Learning tetap ditunda. |
+| 3 | Klarifikasi lisensi komersial Vercel Hobby (anggaran Rp0 pada OD-002 lama) atau paket Pro | **Terbuka** | Hosting production final tetap bergantung pada klarifikasi ini. |
+| 4 | Mutasi Handbook/Projects (10 endpoint) dimigrasi atau dinonaktifkan sebelum data nyata | **Terbuka** | Tahap B hanya baca-saja; data yang dipakai masih `[SEED]`. |
+| 5 | Strategi backup | **Terbuka** | Neon Free: restore instan hanya **6 jam**, tanpa backup terjadwal; ADR-008 mengandalkan `pg_dump` manual. Diperlukan klien `pg_dump` **versi 18** untuk server Postgres 18. |
+| 6 | Kembalikan Production Branch ke `main` setelah merge | **Terbuka** | Production Branch sementara = `feat/nextjs-migration`; tidak ada merge yang dilakukan di amandemen ini. |
+| 7 | Cakupan variabel Preview dan label Sensitive | **Terbuka** | Pengguna melaporkan cakupan Preview sudah dihapus dari keenam variabel dan label Sensitive sudah dipasang pada tiga variabel; verifikasi akhir production masih terbuka. |
+
+**Sign-off production keseluruhan: belum terpenuhi.** Tidak ada pernyataan lulus selain butir 1, dan tidak ada izin memakai data bisnis nyata.
+
+### c. RISIKO TERBUKA — ketidaksamaan versi PostgreSQL
+
+Neon memakai **Postgres 18.7**, sedangkan lokal dan CI memakai **16**. Ini dicatat sebagai **RISIKO TERBUKA**, bukan kegagalan uji; amandemen ini **tidak memilih** salah satu opsi dan menunggu keputusan pengguna.
+
+| Opsi | Tindakan | Status |
+|---|---|---|
+| A | Naikkan lokal dan CI ke **18** | **Tidak dipilih — menunggu keputusan pengguna** |
+| B | Buat ulang project Neon di **16** | **Tidak dipilih — menunggu keputusan pengguna** |
+
+### d. Tindak lanjut baru
+
+| # | Tindak lanjut | Status |
+|---:|---|---|
+| 1 | Naikkan versi `actions` di `ci.yml` agar tidak memicu peringatan Node 20 | **Diusulkan** |
+| 2 | Selaraskan versi Postgres (lihat butir c) | **Diusulkan** |
+| 3 | Sediakan prosedur backup `pg_dump` 18 | **Diusulkan** |
+| 4 | Hapus data `[SEED]` sebelum data nyata | **Diusulkan** |
+
+Tidak ada item di atas yang dikerjakan atau disetujui untuk dikerjakan oleh amandemen ini.
+
+### e. Peringatan operasional
+
+Karena Production Branch Vercel sementara = `feat/nextjs-migration`, **setiap push ke `feat/nextjs-migration` kini men-deploy staging**. Production Branch dikembalikan ke `main` setelah merge (butir b).
+
 ## Keputusan
 
 - **Next.js App Router + TypeScript** sebagai satu aplikasi. Komponen React yang ada dipertahankan sedapat mungkin; halaman dipindah ke App Router (`app/`), dengan Server Components hanya bila tidak mengubah kontrak data dan perilaku auth.
@@ -264,8 +320,9 @@ Status ADR lain tidak diubah; Slice 2.2/2.3/3.2/3.3 tetap menunggu izin masing-m
 | Tindak lanjut 3 — tombol simpan progres Learning | **Ditunda bersama Learning — 2026-11-29** | Tidak dikerjakan pada Slice 2/3; `csrfToken` `null` pada jalur Next tetap dicatat sebagai usulan, bukan perbaikan aktif |
 | Neon Free sebagai DB online | **Accepted** | OD-002 2026-11-26; detail deploy masih terbuka |
 | Vercel sebagai target deploy (OD-002 existing) | **Accepted** | OD-002 2026-11-26 dengan constraint; detail hosting/runtime production masih menunggu klarifikasi lisensi (OD-002 migrasi **Decided sebagian — 2026-11-29**) |
-| Strategi pool Neon untuk runtime serverless (OD-002 migrasi, Amandemen 2026-11-29 (4)) | **Decided sebagian — 2026-11-29** | Satu `pg.Pool` (`max: 5`) dengan `attachDatabasePool@3.11.2` (C1 `4fadef4`); pooled untuk aplikasi, direct untuk migrasi. Bukan izin deploy |
-| Hosting production final / lisensi Vercel (OD-002 migrasi) | **TO VERIFY** | Hobby hanya staging data palsu; klarifikasi komersial Hobby vs Pro wajib sebelum data bisnis nyata. Bukan izin deploy |
+| Strategi pool Neon untuk runtime serverless (OD-002 migrasi, Amandemen 2026-11-29 (4)) | **Decided — 2026-11-29; diterapkan di staging 2026-11-30** | Satu `pg.Pool` (`max: 5`) dengan `attachDatabasePool@3.11.2` (C1 `4fadef4`); pooled untuk aplikasi (`DATABASE_URL` dengan `sslmode=verify-full`), direct untuk migrasi. Bukan izin mutasi atau data nyata |
+| Tahap B — staging baca-saja (Amandemen 2026-11-30) | **Ditutup — 2026-11-30** | Bukti uji manual pengguna 2026-11-29/30 dicatat; `Secure` di HTTPS tercentang (**lulus** untuk syarat itu). Sign-off production keseluruhan **belum terpenuhi**; hosting production final tetap bergantung klarifikasi lisensi |
+| Hosting production final / lisensi Vercel (OD-002 migrasi) | **TO VERIFY** | Hobby hanya staging data palsu (keputusan pengguna: paket gratis D1); klarifikasi komersial Hobby vs Pro atau paket Pro wajib sebelum data bisnis nyata. Bukan izin deploy |
 | Strategi test `node:test` + `tsx` (OD-TEST) | **Decided — 2026-11-27** | Tanpa runner baru; Route Handler diuji sebagai fungsi `Request → Response` |
 | Slice 0 — shell SPA sebagai Client Component | **Disetujui (Amandemen 2026-11-27)** | Aplikasi terlihat berjalan sejak awal; Slice 5 memecah shell ke route App Router dengan `?item=` dipertahankan |
 | Instalasi dependency / perubahan `package.json` & lockfile | **Tidak diizinkan pada ADR ini** | Butuh izin eksplisit terpisah; Slice 1 memasang dua paket di bawah izin terpisah itu (`dcab978`), bukan karena ADR ini |
@@ -383,6 +440,8 @@ Setiap slice memerlukan izin implementasi tersendiri, satu slice kecil, verifika
 - 2026-11-29 (M4): pengguna menyetujui **Amandemen 2026-11-29 (2)** — Slice 2.0 ditutup (`d10da36`, `9405d1c`; tindak lanjut 1–2 **Selesai**, butir 3 tetap ditunda bersama Learning), hasil Slice 2.1 dicatat (C1 `10a416f`, C2 `29286a9`, C3 `91422b9`, C4), serta keputusan lanjutan: perubahan UI CSRF ditunda bersama Learning, nasib Learning production diputuskan sebelum deploy, tes paritas terbatas tanpa dependency baru dengan selisih `400` vs `415` dicatat, rewriting dev dikecualikan per prefiks modul tanpa forwarder. Urutan sub-slice 2.2/2.3 dan Slice 3 masih menunggu. Hanya dokumentasi yang diubah; **OD-002 (migrasi) tetap Open**, tidak ada status ADR lain yang berubah.
 - 2026-11-29 (M5): pengguna menyetujui **Amandemen 2026-11-29 (3)** — Slice 3.1 ditutup (C0 `254c941`, C1 `7809573`, C2 `de7914a`, C3 `1bd369e`, C4) dengan paritas 21 kasus lintas UTC/Asia Jakarta/Amerika Los Angeles, dan urutan sub-slice diputuskan: baca (2.1, 3.1) lebih dulu, lalu mutasi 2.2 → 2.3 → 3.2 → 3.3, masing-masing tetap butuh izin sendiri. Temuan parser `DATE` pada `pg` mentah dicatat; jalur aplikasi Drizzle stabil dan kontrak tidak diubah. C0 hanya menambah script `test:full`; tidak ada dependency baru, perubahan `server/**`/UI/skema/migrasi/seed/CI/`.env*`, push/merge/rebase/reset, atau perubahan `main`/tag. **OD-002 (migrasi) tetap Open**; status ADR lain tidak berubah.
 - 2026-11-29 (M6): pengguna menyetujui **Amandemen 2026-11-29 (4)** — **OD-002 (migrasi) = Decided sebagian**: strategi pool Neon, CI, dan kesiapan checklist staging S4.0 diputuskan; hosting production final masih menunggu klarifikasi lisensi komersial Vercel Hobby vs Pro. Bukti teknis: C1 `4fadef4` (`@vercel/functions@3.11.2` exact, umur 16 hari, advisory kosong; `attachDatabasePool` pada satu `pg.Pool` `max: 5`), C2 `3ce9470` (Postgres 16 CI, `test:full` + `build:next`, trigger push `feat/nextjs-migration` + `main`), C3 (checklist deploy, laporan, amandemen ini). `test:full` 118 pass / 0 skipped; `build:next` lulus tanpa secret. Region/PITR **TO VERIFY**; tidak ada deploy, push, merge, rebase, reset, tag, akun Vercel/Neon, atau vercel CLI; status ADR lain tidak diubah.
+
+- 2026-11-30 (M7): pengguna menutup **Tahap B (staging baca-saja)** dan melaporkan bukti uji manual 2026-11-29/30: staging Vercel Hobby dengan data palsu `[SEED]`, Production Branch sementara `feat/nextjs-migration` (deploy dari `a3d1b92`, Ready 34 detik), CI run #4 sukses 118/118/0, migrasi direct 3/3 dan 15 tabel pada Neon Free Postgres 18.7, uji tanpa login dan login Google owner nyata di HTTPS, serta atribut cookie (`Secure` dan `HttpOnly` tercentang, `SameSite=Lax`, `Path=/`). Amandemen mencatat syarat sign-off production (hanya `Secure` yang **Lulus**; butir lain terbuka), RISIKO TERBUKA versi Postgres 18 vs 16 dengan dua opsi tanpa pilihan, empat tindak lanjut **Diusulkan**, dan peringatan bahwa setiap push ke `feat/nextjs-migration` men-deploy staging. **OD-002 (migrasi): pooling/staging Decided; hosting production final tetap TO VERIFY.** Hanya tiga file docs yang diubah; tidak ada kode, dependency, konfigurasi, CI, `.env*`, database, push, merge, rebase, reset, tag, atau perubahan `main`.
 
 ## Rollback
 
