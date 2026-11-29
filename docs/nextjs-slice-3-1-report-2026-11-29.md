@@ -121,7 +121,7 @@ Alasan: helper DB integrasi memakai default lama bila `IT_ADMIN_DATABASE_URL` ko
 | Dependency | `Diubah` terbatas | `package.json` hanya bertambah satu script `test:full` di C0; lockfile tidak berubah; tidak ada paket baru |
 | Konfigurasi aplikasi | `Diubah` terbatas | `next.config.ts` menambah `projects` pada lookahead pengecualian rewrite dev; `.env*`, CI, docker tidak diubah |
 | Database | `Tidak diubah` | Scratch DB dibuat/dihapus oleh test; skema, migrasi, seed, dan DB dev tidak diubah |
-| Commit / push | `Ada` (commit saja) | C0 `254c941`, C1 `7809573`, C2 `de7914a`, C3 `<<C3>>`, C4 `HEAD` (amandemen ini); **tidak ada push** |
+| Commit / push | `Ada` (commit saja) | C0 `254c941`, C1 `7809573`, C2 `de7914a`, C3 `1bd369e`, C4 `HEAD` (amandemen ini); **tidak ada push** |
 | Branch | `Tidak dibuat / tidak diubah` | Tetap `feat/nextjs-migration` |
 
 ## 10. Ringkasan untuk Project Manager
@@ -265,7 +265,7 @@ HTTP/1.1 405 Method Not Allowed
 
 ```text
 HEAD (C4) docs: tutup Slice 3.1 dan catat keputusan urutan sub-slice di ADR-010
-<<C3>> test(projects): paritas Fastify vs Next pada scratch DB + laporan
+1bd369e test(projects): paritas Fastify vs Next pada scratch DB + laporan
 de7914a feat(projects): route Next untuk 4 endpoint baca
 7809573 refactor(projects): ekstrak logika baca ke src/lib/projects (belum dipakai route)
 254c941 chore: script test:full memuat .env dan menyetel IT_ADMIN_DATABASE_URL
@@ -307,19 +307,19 @@ de7914a feat(projects): route Next untuk 4 endpoint baca
  7 files changed, 324 insertions(+), 5 deletions(-)
 ```
 
-### `git show --stat` C3 — `<<C3>>`
+### `git show --stat` C3 — `1bd369e`
 
 ```text
-<<C3>> test(projects): paritas Fastify vs Next pada scratch DB + laporan
- docs/nextjs-slice-3-1-report-2026-11-29.md    | <<REPORT_LINES>> ++++++++++
- src/lib/projects/projects-parity.db.test.ts  | <<HARNESS_LINES>> +++++++++++++++++++++
- 2 files changed, <<C3_INSERTIONS>> insertions(+)
+1bd369e test(projects): paritas Fastify vs Next pada scratch DB + laporan
+ docs/nextjs-slice-3-1-report-2026-11-29.md    | 329 +++++++++++++++++++
+ src/lib/projects/projects-parity.db.test.ts  | 489 ++++++++++++++++++++++++++++
+ 2 files changed, 818 insertions(+)
 ```
 
 ### `git show --stat` C4 — `HEAD`
 
 ```text
-HEAD docs: tutup Slice 3.1 dan catat keputusan urutan sub-slice di ADR-010 | <<C4_STAT>>
+HEAD docs: tutup Slice 3.1 dan catat keputusan urutan sub-slice di ADR-010 | docs/adr-status.md 1 +; docs/adr/ADR-010-nextjs-app-router-migration.md 48 +++++++++++++++++++++++--; docs/nextjs-slice-3-1-report-2026-11-29.md 16 ++++-----; 3 files changed, 54 insertions(+), 11 deletions(-)
 ```
 
 ### `git status --short`

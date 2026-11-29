@@ -1,6 +1,6 @@
 # ADR-010: Migrasi ke Next.js App Router
 
-- **Status:** **Accepted** — keputusan arsitektur disetujui pengguna 2026-11-27; **Amandemen 2026-11-27** menetapkan Usulan B, revisi Slice 0/Slice 5, dan OD-TEST; **Amandemen 2026-11-28** menetapkan OD-001 (migrasi) = **Decided** (Next.js 16.4.x, Node 24, TypeScript 7/CLI dengan fallback 6.x, Better Auth; OD-002 migrasi tetap Open); **Amandemen 2026-11-29** menetapkan Learning ditunda dan urutan Slice 2 = Handbook, Slice 3 = Projects (OD-002 tetap Open); **Amandemen 2026-11-29 (2)** mencatat penutupan Slice 2.0, hasil Slice 2.1, dan keputusan lanjutan (OD-002 tetap Open). **Accepted/Decided = keputusan arsitektur; TIDAK memberi izin implementasi slice, instalasi dependency, atau deploy.** Push branch/tag checkpoint diizinkan eksplisit pada M0c setelah secret scan bersih; repo tetap PUBLIC. Tiap slice implementasi tetap butuh izin sendiri. ADR-002 dan ADR-004 ditandai `Accepted — superseded in part by ADR-010` di `docs/adr-status.md`; ADR-001, ADR-003, ADR-005–ADR-009 tetap `Accepted`.
+- **Status:** **Accepted** — keputusan arsitektur disetujui pengguna 2026-11-27; **Amandemen 2026-11-27** menetapkan Usulan B, revisi Slice 0/Slice 5, dan OD-TEST; **Amandemen 2026-11-28** menetapkan OD-001 (migrasi) = **Decided** (Next.js 16.4.x, Node 24, TypeScript 7/CLI dengan fallback 6.x, Better Auth; OD-002 migrasi tetap Open); **Amandemen 2026-11-29** menetapkan Learning ditunda dan urutan Slice 2 = Handbook, Slice 3 = Projects (OD-002 tetap Open); **Amandemen 2026-11-29 (2)** mencatat penutupan Slice 2.0, hasil Slice 2.1, dan keputusan lanjutan (OD-002 tetap Open); **Amandemen 2026-11-29 (3)** mencatat penutupan Slice 3.1 dan keputusan urutan sub-slice baca → mutasi (OD-002 tetap Open). **Accepted/Decided = keputusan arsitektur; TIDAK memberi izin implementasi slice, instalasi dependency, atau deploy.** Push branch/tag checkpoint diizinkan eksplisit pada M0c setelah secret scan bersih; repo tetap PUBLIC. Tiap slice implementasi tetap butuh izin sendiri. ADR-002 dan ADR-004 ditandai `Accepted — superseded in part by ADR-010` di `docs/adr-status.md`; ADR-001, ADR-003, ADR-005–ADR-009 tetap `Accepted`.
 - **Tanggal:** 2026-11-27
 - **Sumber:** Keputusan pengguna 2026-11-27 untuk memindahkan aplikasi ke Next.js (App Router) yang di-deploy ke Vercel; [`docs/change-control.md`](../change-control.md) gate arsitektur & dependency; [`docs/adr-status.md`](../adr-status.md); [`docs/od-002-deploy-constraint.md`](../od-002-deploy-constraint.md); inspeksi kode aktual di `src/`, `server/src/`, `package.json`, dan `server/src/db/`.
 - **Checkpoint:** tag anotasi `pre-nextjs-migration` pada HEAD `main` `d40df91e04e4eaddc88917e4e47c0cc10be9fce8`; branch `feat/nextjs-migration` dan tag tersebut di-push ke `origin` pada 2026-11-27 (M0c, langkah 4) setelah secret scan history bersih. Repo tetap PUBLIC.
@@ -164,7 +164,47 @@ Pengguna menyetujui amandemen ini pada 2026-11-29 setelah dua commit pembuka Sli
 
 ### d. Status Slice 2.1 dan yang masih terbuka
 
-Slice 2.1 selesai dalam empat commit: C1 `10a416f` (ekstraksi baca), C2 `29286a9` (4 Route Handler GET), C3 `91422b9` (paritas 20 kasus + laporan), C4 (amandemen ini). Paritas baca dinyatakan lulus untuk H1–H3/H6; mutasi H4–H8 belum disentuh. **Urutan sub-slice 2.2/2.3 dan Slice 3 masih menunggu keputusan pengguna**; amandemen ini tidak memberi izin implementasi lanjutan.
+Slice 2.1 selesai dalam empat commit: C1 `10a416f` (ekstraksi baca), C2 `29286a9` (4 Route Handler GET), C3 `91422b9` (paritas 20 kasus + laporan), C4 (amandemen ini). Paritas baca dinyatakan lulus untuk H1–H3/H6; mutasi H4–H8 belum disentuh. **Urutan sub-slice 2.2/2.3 dan Slice 3 masih menunggu keputusan pengguna**; amandemen ini tidak memberi izin implementasi lanjutan. Keputusan urutan tersebut dicatat pada Amandemen 2026-11-29 (3) di bawah.
+
+## Amandemen 2026-11-29 (3) — penutupan Slice 3.1 dan urutan sub-slice
+
+Pengguna menyetujui amandemen ini pada 2026-11-29 setelah pelaksanaan Slice 3.1. Amandemen ini **hanya dokumentasi**: tidak memberi izin sub-slice berikutnya, dependency, konfigurasi baru, perubahan data/CI/deploy, push, merge, rebase, reset, atau perubahan pada `main`/tag. **OD-002 (migrasi) TETAP Open.** Bukti teknis: [`docs/nextjs-slice-3-1-report-2026-11-29.md`](../nextjs-slice-3-1-report-2026-11-29.md).
+
+### a. Status Slice 3.1
+
+Slice 3.1 selesai dalam lima commit: C0 `254c941` (script `test:full`), C1 `7809573` (ekstraksi baca P1/P2/P5/P8 ke `src/lib/projects/`), C2 `de7914a` (4 Route Handler GET + pengecualian rewrite `projects`), C3 `1bd369e` (paritas 21 kasus + laporan), C4 (amandemen ini). Paritas baca dinyatakan lulus untuk `GET /api/projects`, `/api/projects/:projectId`, `.../milestones`, dan `.../tasks`; mutasi P3/P4/P6/P7/P9/P10 belum disentuh.
+
+### b. Keputusan urutan sub-slice (2026-11-29)
+
+| Urutan | Sub-slice | Status | Catatan mengikat |
+|---:|---|---|---|
+| 1 | 2.1 — baca Handbook | **Done** | Commit `10a416f`/`29286a9`/`91422b9` + C4 yang tercatat di Amandemen 2026-11-29 (2) |
+| 2 | 3.1 — baca Projects | **Done** | Commit `254c941`/`7809573`/`de7914a`/`1bd369e` + amandemen ini |
+| 3 | 2.2 — mutasi Handbook (POST items, PATCH items/:id) | **Belum dimulai** | Butuh izin implementasi tersendiri; kebijakan `400` vs `415` untuk non-JSON wajib diputuskan lebih dulu |
+| 4 | 2.3 — versi/approve Handbook | **Belum dimulai** | Termasuk lock/`FOR UPDATE` dan partial unique index; butuh izin tersendiri |
+| 5 | 3.2 — mutasi project/milestone | **Belum dimulai** | `calendarDateSchema`/`toDateValue` diekstraksi saat sub-slice ini, bukan di 3.1 |
+| 6 | 3.3 — task/referensi | **Belum dimulai** | Termasuk validasi handbook/lesson dan aturan lessonId mentah; butuh izin tersendiri |
+
+Keputusan: **seluruh sub-slice baca (2.1, 3.1) dikerjakan lebih dulu, lalu mutasi Handbook (2.2, 2.3), baru mutasi Projects (3.2, 3.3)**. Ini menyelesaikan pertanyaan urutan yang masih terbuka pada Amandemen 2026-11-29 (2); setiap sub-slice tetap memerlukan izin implementasi sendiri dan tidak dianggap disetujui hanya karena urutannya tercatat. Urutan ini **tidak** mengubah Learning yang ditunda, penomoran Slice 4/5, atau kewajiban memutuskan nasib Learning sebelum production.
+
+### c. Kontrak baca yang dikunci
+
+- Empat GET Projects memakai envelope `{ data }` / `{ error: { code, message, details } }`, `requireOwner` per Route Handler (Keputusan A), dan helper error generik yang sudah dipakai Slice 2.1. Fastify tetap acuan; tidak ada perubahan kontrak pada sisi Fastify.
+- `resolveHandbookReference` memakai `resolveVersions` dari Slice 2.1 sebagai satu sumber kebenaran; Prioritas `Approved` tertinggi, lalu versi terbaru, dengan `hasApprovedVersion` eksplisit.
+- `lessonId` tetap UUID mentah tanpa lookup Learning. Referensi lintas modul tidak diubah.
+- Rewrite dev mengecualikan prefiks `health|auth|handbook|projects` tanpa forwarder atau registry baru; path mirip (`projectsx`) tetap diproxy ke Fastify.
+
+### d. Tanggal dan gerbang paritas
+
+- Format `YYYY-MM-DD` (ADR-009/OD-008) dipertahankan. Harness paritas menegaskan literal seed `2026-03-15`, `2026-12-01`, `2026-03-20`, `2026-04-01`, dan `2026-12-05` pada UTC, Asia/Jakarta, dan America/Los_Angeles; tidak ada pergeseran nyata pada jalur aplikasi Drizzle.
+- Probe `pg` mentah menunjukkan pergeseran parse `DATE` di Asia/Jakarta, tetapi jalur aplikasi memakai Drizzle yang meng-override parser DATE menjadi string UTC. Temuan ini dicatat, bukan dijadikan alasan mengubah kontrak, skema, atau TZ aplikasi.
+- 21/21 kasus identik pada status, body ter-parse, dan teks JSON mentah tanpa normalisasi. `npm run test:full` = 117/117/0/0; `npm test` tanpa env = 102/98/0/4 skipped yang terdokumentasi.
+
+### e. Yang tidak berubah
+
+- Tidak ada dependency baru; `package.json` hanya bertambah satu script `test:full` di C0 dan lockfile tidak berubah.
+- Tidak ada perubahan pada `server/**`, Vite, auth, UI, skema, migrasi, seed, CI, `.env*`, docker, `main`, atau tag.
+- OD-002 (migrasi: detail Vercel/Neon, pool serverless, HTTPS `Secure`, dan nasib Learning) **TETAP Open**; amandemen ini bukan izin deploy.
 
 ## Keputusan
 
@@ -188,6 +228,7 @@ Slice 2.1 selesai dalam empat commit: C1 `10a416f` (ekstraksi baca), C2 `29286a9
 | Keputusan A — guard per-route (menggantikan gerbang `proxy.ts`) | **Disetujui — 2026-11-28** | `requireOwner` per Route Handler + `route-guard.test.ts` default-deny; setiap route baru di luar allowlist wajib memanggil `requireOwner` atau `npm test` gagal; tanpa `proxy.ts`/`middleware.ts` |
 | Keputusan B — CSRF tiga lapis (opsi 1) | **Disetujui — 2026-11-28** | Tanpa `X-CSRF-Token`; `assertSameOriginJson` wajib pada setiap route mutasi saat endpoint domain dimigrasi; opsi token buatan sendiri ditolak; tinjau ulang bila ada banyak subdomain atau pengguna kedua |
 | Urutan slice pasca-Slice 1 (Amandemen 2026-11-29) | **Decided — 2026-11-29** | Slice 2 = Handbook, Slice 3 = Projects; Learning **Ditunda**; mantan Slice 5 UI menjadi Slice 4 dengan bagian Learning ditunda; mantan Slice 6 Deploy menjadi Slice 5. Rujuk [`docs/nextjs-slice-plan-handbook-projects-2026-11-29.md`](../nextjs-slice-plan-handbook-projects-2026-11-29.md). Bukan izin implementasi |
+| Urutan sub-slice (Amandemen 2026-11-29 (3)) | **Decided — 2026-11-29** | Baca lebih dulu (2.1, 3.1 **Done**), lalu mutasi 2.2 → 2.3 → 3.2 → 3.3. Setiap sub-slice tetap butuh izin tersendiri; `calendarDateSchema`/`toDateValue` menyusul di 3.2. Bukan izin implementasi |
 | Tindak lanjut 3 — tombol simpan progres Learning | **Ditunda bersama Learning — 2026-11-29** | Tidak dikerjakan pada Slice 2/3; `csrfToken` `null` pada jalur Next tetap dicatat sebagai usulan, bukan perbaikan aktif |
 | Neon Free sebagai DB online | **Accepted** | OD-002 2026-11-26; detail deploy masih terbuka |
 | Vercel sebagai target deploy (OD-002 existing) | **Accepted** | OD-002 2026-11-26 dengan constraint; detail hosting/runtime migrasi tetap **Proposed** (OD-002 migrasi masih **Open**) |
@@ -283,7 +324,7 @@ Setiap slice memerlukan izin implementasi tersendiri, satu slice kecil, verifika
 | **OD-TEST** | Strategi test pasca-migrasi | **Decided — 2026-11-27** | `node:test` + `tsx` dipertahankan; **tidak ada runner baru**. Route Handler diuji sebagai fungsi `Request → Response`; mock `pg.Pool` dan DB integration test tetap dipakai. |
 | **Keputusan A** | Guard sesi per-route vs `proxy.ts` | **Disetujui — 2026-11-28** | `requireOwner` per Route Handler + `route-guard.test.ts` default-deny; route baru di luar allowlist wajib memanggil `requireOwner`; tanpa `proxy.ts`/`middleware.ts`. Menggantikan gerbang (g). |
 | **Keputusan B** | CSRF jalur Next | **Disetujui — 2026-11-28 (opsi 1)** | CSRF tiga lapis (`SameSite=Lax` + `Origin`/`Referer` + `application/json` via `assertSameOriginJson`); `X-CSRF-Token` dihentikan untuk jalur Next, opsi token buatan sendiri ditolak; OD-003/ADR-004 diamandemen sebagian; tinjau ulang bila ada banyak subdomain atau pengguna kedua. |
-| **Learning/UI (Amandemen 2026-11-29)** | Urutan slice dan syarat production | **Decided sebagian — 2026-11-29** | Diputuskan: Learning ditunda; Slice 2 = Handbook, Slice 3 = Projects. Masih terbuka: apakah sebelum production Learning dimigrasi atau disembunyikan dari UI, persetujuan perubahan UI minimal di `src/lib/api.ts`/`LearningView`, urutan sub-slice, dan usulan harness paritas. Lihat dokumen rencana 2026-11-29. |
+| **Learning/UI (Amandemen 2026-11-29)** | Urutan slice dan syarat production | **Decided sebagian — 2026-11-29** | Diputuskan: Learning ditunda; Slice 2 = Handbook, Slice 3 = Projects; urutan sub-slice baca → mutasi juga diputuskan pada 2026-11-29 (3). Masih terbuka: apakah sebelum production Learning dimigrasi atau disembunyikan dari UI, persetujuan perubahan UI minimal di `src/lib/api.ts`/`LearningView`, dan kebijakan `400` vs `415` untuk mutasi non-JSON. Lihat dokumen rencana 2026-11-29 dan Amandemen 2026-11-29 (3). |
 
 ## Verifikasi saat implementasi
 
@@ -304,6 +345,7 @@ Setiap slice memerlukan izin implementasi tersendiri, satu slice kecil, verifika
 - 2026-11-28 (M2): pengguna menutup Slice 1 setelah uji manual (OAuth Google nyata, penolakan non-owner, dan inspeksi cookie di Firefox untuk localhost) dan menyetujui **Keputusan A** (`requireOwner` per Route Handler + tes default-deny, menggantikan `proxy.ts`/`middleware.ts`) serta **Keputusan B** (CSRF tiga lapis tanpa `X-CSRF-Token`; opsi token buatan sendiri ditolak; OD-003/ADR-004 diamandemen sebagian). Flag `Secure` di HTTPS **tertunda** sampai sign-off deploy. Amandemen ini hanya documentation-only: tiga file docs diubah, tidak ada kode/dependency/konfigurasi/CI/`.env*`/database/docker, tidak ada push/merge/rebase/reset, dan tidak menyentuh `main`/tag. **OD-002 (migrasi) tetap Open.**
 - 2026-11-29 (M3): pengguna memutuskan **Learning ditunda**; urutan baru **Slice 2 = Handbook**, **Slice 3 = Projects**, mantan Slice UI/Deploy menjadi Slice 4/5 dengan bagian Learning ditunda. Sebelum production, Learning wajib dimigrasi atau disembunyikan dari UI (keputusan pengguna menyusul). Inventaris read-only menemukan 18 endpoint domain (8 Handbook + 10 Projects) dan mencatat analisis A2–A6 serta sub-slice pada [`docs/nextjs-slice-plan-handbook-projects-2026-11-29.md`](../nextjs-slice-plan-handbook-projects-2026-11-29.md). Tindak lanjut 3 ikut **Ditunda bersama Learning**. Documentation-only: tidak ada kode/dependency/konfigurasi/CI/`.env*`/database/docker, push/merge/rebase/reset, `main`, atau tag. **OD-002 (migrasi) tetap Open.**
 - 2026-11-29 (M4): pengguna menyetujui **Amandemen 2026-11-29 (2)** — Slice 2.0 ditutup (`d10da36`, `9405d1c`; tindak lanjut 1–2 **Selesai**, butir 3 tetap ditunda bersama Learning), hasil Slice 2.1 dicatat (C1 `10a416f`, C2 `29286a9`, C3 `91422b9`, C4), serta keputusan lanjutan: perubahan UI CSRF ditunda bersama Learning, nasib Learning production diputuskan sebelum deploy, tes paritas terbatas tanpa dependency baru dengan selisih `400` vs `415` dicatat, rewriting dev dikecualikan per prefiks modul tanpa forwarder. Urutan sub-slice 2.2/2.3 dan Slice 3 masih menunggu. Hanya dokumentasi yang diubah; **OD-002 (migrasi) tetap Open**, tidak ada status ADR lain yang berubah.
+- 2026-11-29 (M5): pengguna menyetujui **Amandemen 2026-11-29 (3)** — Slice 3.1 ditutup (C0 `254c941`, C1 `7809573`, C2 `de7914a`, C3 `1bd369e`, C4) dengan paritas 21 kasus lintas UTC/Asia Jakarta/Amerika Los Angeles, dan urutan sub-slice diputuskan: baca (2.1, 3.1) lebih dulu, lalu mutasi 2.2 → 2.3 → 3.2 → 3.3, masing-masing tetap butuh izin sendiri. Temuan parser `DATE` pada `pg` mentah dicatat; jalur aplikasi Drizzle stabil dan kontrak tidak diubah. C0 hanya menambah script `test:full`; tidak ada dependency baru, perubahan `server/**`/UI/skema/migrasi/seed/CI/`.env*`, push/merge/rebase/reset, atau perubahan `main`/tag. **OD-002 (migrasi) tetap Open**; status ADR lain tidak berubah.
 
 ## Rollback
 
