@@ -27,6 +27,7 @@
   "dependencies": {
     "@better-auth/drizzle-adapter": "1.7.28",
     "@tailwindcss/vite": "^4.3.3",
+    "@vercel/functions": "3.11.2",
     "@vitejs/plugin-react": "^6.1.1",
     "better-auth": "1.7.28",
     "drizzle-orm": "0.45.4",
