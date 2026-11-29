@@ -10,15 +10,19 @@ const { match } = require("next/dist/compiled/path-to-regexp") as {
 
 const isProxied = match(DEV_API_REWRITE_SOURCE) as (path: string) => unknown;
 
-test("dev rewrite excludes migrated handbook prefixes but keeps lookalikes proxied", () => {
+test("dev rewrite excludes migrated prefixes but keeps lookalikes proxied", () => {
   const expectedProxied: Record<string, boolean> = {
     "/api/handbook": false,
     "/api/handbook/categories": false,
     "/api/handbook/items/00000000-0000-4000-8000-000000000005": false,
     "/api/handbook/items/00000000-0000-4000-8000-000000000005/versions": false,
+    "/api/projects": false,
+    "/api/projects/00000000-0000-4000-8000-000000000005": false,
+    "/api/projects/00000000-0000-4000-8000-000000000005/milestones": false,
+    "/api/projects/00000000-0000-4000-8000-000000000005/tasks": false,
     "/api/healthx": true,
     "/api/handbookx": true,
-    "/api/projects": true,
+    "/api/projectsx": true,
     "/api/learning": true,
     // Pengecualian lama tetap berlaku.
     "/api/health": false,
