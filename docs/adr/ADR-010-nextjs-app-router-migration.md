@@ -1,6 +1,6 @@
 # ADR-010: Migrasi ke Next.js App Router
 
-- **Status:** **Accepted** — keputusan arsitektur disetujui pengguna 2026-11-27; **Amandemen 2026-11-27** menetapkan Usulan B, revisi Slice 0/Slice 5, dan OD-TEST; **Amandemen 2026-11-28** menetapkan OD-001 (migrasi) = **Decided** (Next.js 16.4.x, Node 24, TypeScript 7/CLI dengan fallback 6.x, Better Auth; OD-002 migrasi tetap Open); **Amandemen 2026-11-29** menetapkan Learning ditunda dan urutan Slice 2 = Handbook, Slice 3 = Projects (OD-002 tetap Open); **Amandemen 2026-11-29 (2)** mencatat penutupan Slice 2.0, hasil Slice 2.1, dan keputusan lanjutan (OD-002 tetap Open); **Amandemen 2026-11-29 (3)** mencatat penutupan Slice 3.1 dan keputusan urutan sub-slice baca → mutasi (saat itu OD-002 masih Open); **Amandemen 2026-11-29 (4)** menetapkan **OD-002 (migrasi) = Decided sebagian — 2026-11-29**: strategi pool Neon, CI, dan kesiapan checklist staging diputuskan, sedangkan hosting production final masih menunggu klarifikasi lisensi komersial Vercel Hobby vs Pro. **Accepted/Decided = keputusan arsitektur; TIDAK memberi izin implementasi slice, instalasi dependency, atau deploy.** Push branch/tag checkpoint diizinkan eksplisit pada M0c setelah secret scan bersih; repo tetap PUBLIC. Tiap slice implementasi tetap butuh izin sendiri. ADR-002 dan ADR-004 ditandai `Accepted — superseded in part by ADR-010` di `docs/adr-status.md`; ADR-001, ADR-003, ADR-005–ADR-009 tetap `Accepted`; **Amandemen 2026-11-29** mencatat penutupan Tahap B (staging baca-saja) dan bukti uji manual pengguna, dengan sign-off production **belum terpenuhi**.
+- **Status:** **Accepted** — keputusan arsitektur disetujui pengguna 2026-11-27; **Amandemen 2026-11-27** menetapkan Usulan B, revisi Slice 0/Slice 5, dan OD-TEST; **Amandemen 2026-11-28** menetapkan OD-001 (migrasi) = **Decided** (Next.js 16.4.x, Node 24, TypeScript 7/CLI dengan fallback 6.x, Better Auth; OD-002 migrasi tetap Open); **Amandemen 2026-11-29** menetapkan Learning ditunda dan urutan Slice 2 = Handbook, Slice 3 = Projects (OD-002 tetap Open); **Amandemen 2026-11-29 (2)** mencatat penutupan Slice 2.0, hasil Slice 2.1, dan keputusan lanjutan (OD-002 tetap Open); **Amandemen 2026-11-29 (3)** mencatat penutupan Slice 3.1 dan keputusan urutan sub-slice baca → mutasi (saat itu OD-002 masih Open); **Amandemen 2026-11-29 (4)** menetapkan **OD-002 (migrasi) = Decided sebagian — 2026-11-29**: strategi pool Neon, CI, dan kesiapan checklist staging diputuskan, sedangkan hosting production final masih menunggu klarifikasi lisensi komersial Vercel Hobby vs Pro. **Accepted/Decided = keputusan arsitektur; TIDAK memberi izin implementasi slice, instalasi dependency, atau deploy.** Push branch/tag checkpoint diizinkan eksplisit pada M0c setelah secret scan bersih; repo tetap PUBLIC. Tiap slice implementasi tetap butuh izin sendiri. ADR-002 dan ADR-004 ditandai `Accepted — superseded in part by ADR-010` di `docs/adr-status.md`; ADR-001, ADR-003, ADR-005–ADR-009 tetap `Accepted`; **Amandemen 2026-11-29** mencatat penutupan Tahap B (staging baca-saja) dan bukti uji manual pengguna, dengan sign-off production **belum terpenuhi**. **Amandemen 2026-11-30 (2)** mencatat Opsi A (Postgres 18 di lokal dan CI), keputusan 415, dan bukti S4.1; **Amandemen 2026-11-30 (3)** menutup Slice 2.2 (H4/H5) dengan paritas 13 kasus pada tiga zona waktu, tanpa mengubah status ADR lain — **OD-002 tetap Decided sebagian** dan sign-off production **belum terpenuhi**.
 - **Tanggal:** 2026-11-27
 - **Sumber:** Keputusan pengguna 2026-11-27 untuk memindahkan aplikasi ke Next.js (App Router) yang di-deploy ke Vercel; [`docs/change-control.md`](../change-control.md) gate arsitektur & dependency; [`docs/adr-status.md`](../adr-status.md); [`docs/od-002-deploy-constraint.md`](../od-002-deploy-constraint.md); inspeksi kode aktual di `src/`, `server/src/`, `package.json`, dan `server/src/db/`.
 - **Checkpoint:** tag anotasi `pre-nextjs-migration` pada HEAD `main` `d40df91e04e4eaddc88917e4e47c0cc10be9fce8`; branch `feat/nextjs-migration` dan tag tersebut di-push ke `origin` pada 2026-11-27 (M0c, langkah 4) setelah secret scan history bersih. Repo tetap PUBLIC.
@@ -349,6 +349,42 @@ Untuk permintaan mutasi non-JSON, jalur Next memakai status **415** (`assertSame
 | 7 | Cakupan variabel Preview dan label Sensitive | **Terbuka** | Deployment Protection dilaporkan pengguna aktif dengan **"Require log in: Standard Protection"**; cakupan persisnya (Preview saja atau deployment lain) **TO VERIFY**. |
 
 **Sign-off production keseluruhan: belum terpenuhi.**
+
+## Amandemen 2026-11-30 (3) — Slice 2.2 ditutup
+
+Amandemen ini **hanya dokumentasi**: menutup Slice 2.2 (mutasi Handbook H4/H5) berdasarkan bukti yang dijalankan pada branch `feat/nextjs-migration`. Tidak menyatakan sign-off production terpenuhi, tidak menjalankan perintah ke Vercel/Neon/Docker, tidak mengubah status ADR lain, dan tidak memberi izin implementasi sub-slice berikutnya. Rincian penuh: [`docs/nextjs-slice-2-2-report-2026-11-30.md`](../nextjs-slice-2-2-report-2026-11-30.md).
+
+### a. Bukti penutupan
+
+| Topik | Bukti |
+|---|---|
+| C1 `5c288c4` | Ekstraksi H4/H5 ke `src/lib/handbook/schemas.ts` dan `mutations.ts` dengan tes db-mock, **belum dipakai route**; 126/126/0/0 |
+| C2 `607abdc` | `POST /api/handbook/items` dan `PATCH /api/handbook/items/:id`, `src/lib/http/body.ts`, guard struktural; 140/140/0/0 |
+| C3 `46b915b` | Harness paritas dua scratch DB nyata + laporan memakai `docs/report-template.md`; 13/13/0/0 pada tiap TZ |
+| C4 | Amandemen ini dan catatan ringkas di `docs/adr-status.md`; tidak ada perubahan kode |
+| Runtime tanpa cookie | `npm run start:next` + curl memberi `401 UNAUTHENTICATED` pada POST dan PATCH; server dihentikan |
+| Verifikasi akhir C3 | `npm run test:full` **153 tests / 153 pass / 0 fail / 0 skipped**; `typecheck`, `lint`, `build`, `build:next` lulus; `git diff --check` lulus |
+
+### b. Kontrak yang dikunci untuk H4/H5
+
+- Urutan Next: `requireOwner` → `assertSameOriginJson` → baca body → validasi Zod → fungsi hasil ekstraksi. PATCH memvalidasi UUID seperti Fastify; `X-CSRF-Token` tetap hanya untuk Fastify (Keputusan B).
+- Batas body **1.048.576 byte**; body kosong/rusak/terlalu besar memakai envelope `500 INTERNAL_ERROR` generik Fastify; JSON bukan objek memakai `400 VALIDATION_ERROR` dengan `invalid_type`.
+- Sukses POST `201` dengan urutan field yang sama, `Draft v1`, dan transaksi item + versi; sukses PATCH `200` dengan metadata saja, `updatedAt` berubah, versi dan `contentJson` tidak berubah.
+- Paritas dibuktikan pada TZ system, `Asia/Jakarta`, dan `America/Los_Angeles`; marker `HANDBOOK_MUTATION_CASES` dan `HANDBOOK_MUTATION_DEVIATIONS` identik (hasil `diff`: `IDENTICAL_AFTER_MARKER`). Normalisasi hanya untuk `id`, `handbookItemId` (UUID turunan item buatan server), `createdAt`, `updatedAt`, dan `approvedAt` setelah regex.
+
+### c. Penyimpangan yang dicatat
+
+| Kontrak | Fastify | Next | Status |
+|---|---|---|---|
+| Mutasi non-JSON | `400` | `415` (`assertSameOriginJson`) | **Disetujui** pada amandemen 2026-11-30 (2) |
+| JSON rusak / body kosong | `500 INTERNAL_ERROR` | `500 INTERNAL_ERROR` | Sesuai implementasi; contoh `400` pada butir 9 laporan dicatat sebagai penyimpangan dokumen, bukan perubahan kode |
+| `X-CSRF-Token` | Dipakai | Tidak dipakai | **Disetujui** (Keputusan B) |
+
+### d. Dampak pada butir sign-off yang terbuka
+
+Syarat sign-off production butir 4 (**mutasi Handbook/Projects 10 endpoint**) tetap **Terbuka**: Slice 2.2 hanya menyelesaikan 2 dari 10 endpoint (H4/H5). Delapan endpoint lain — termasuk H7/H8 dan seluruh mutasi Projects — belum dimigrasi atau dinonaktifkan. Butir 2 (Learning), 3 (lisensi hosting), 5 (`pg_dump` 18), 6 (Production Branch ke `main`), dan 7 (cakupan Deployment Protection) juga tidak berubah dari amandemen sebelumnya.
+
+**OD-002 (migrasi) = Decided sebagian tetap berlaku**; hosting production final masih **TO VERIFY**. **Sign-off production keseluruhan: belum terpenuhi.**
 
 ## Keputusan
 
