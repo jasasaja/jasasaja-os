@@ -14,6 +14,7 @@ import { createSession } from "../../../server/src/modules/shared/core/auth/sess
 import { registerHandbookRoutes } from "../../../server/src/modules/handbook/routes.ts";
 import { POST as postItems } from "../../app/api/handbook/items/route.ts";
 import { PATCH as patchItem } from "../../app/api/handbook/items/[id]/route.ts";
+import { MAX_JSON_BODY_BYTES } from "../../lib/http/body.ts";
 
 const { Client } = pg;
 type PgClient = InstanceType<typeof pg.Client>;
@@ -652,5 +653,50 @@ if (!dbReady) {
     assert.equal(next.status, 415);
     deviations.push({ case: "transport/non-json", fastify: 400, next: 415, status: "approved deviation" });
     baselineAndEqual({ status: 400, text: "", body: {} }, await readState(FASTIFY_DB_URL), await readState(NEXT_DB_URL));
+  });
+
+  test("penyimpangan disetujui: JSON rusak/kosong 400 dan body besar 413", { timeout: 180000 }, async () => {
+    const rawCases = [
+      { case: "transport/empty-json", fastifyPayload: "", nextBody: undefined, nextStatus: 400 },
+      { case: "transport/malformed-json", fastifyPayload: "{", nextBody: "{", nextStatus: 400 },
+      {
+        case: "transport/oversized-json",
+        fastifyPayload: "a".repeat(MAX_JSON_BODY_BYTES + 1),
+        nextBody: "a".repeat(MAX_JSON_BODY_BYTES + 1),
+        nextStatus: 413,
+      },
+    ];
+
+    for (const rawCase of rawCases) {
+      await resetAndSeed(FASTIFY_DB_URL);
+      await resetAndSeed(NEXT_DB_URL);
+      await useDb(FASTIFY_DB_URL);
+      const fastify = await app.inject({
+        method: "POST",
+        url: "/api/handbook/items",
+        headers: { cookie, origin: APP_ORIGIN, "content-type": "application/json" },
+        payload: rawCase.fastifyPayload,
+      });
+      await useDb(NEXT_DB_URL);
+      const next = await postItems(new Request("http://localhost:3100/api/handbook/items", {
+        method: "POST",
+        headers: { origin: APP_ORIGIN, "content-type": "application/json" },
+        ...(rawCase.nextBody === undefined ? {} : { body: rawCase.nextBody }),
+      }));
+
+      assert.equal(fastify.statusCode, 500, `${rawCase.case}: Fastify status`);
+      assert.equal(next.status, rawCase.nextStatus, `${rawCase.case}: Next status`);
+      deviations.push({
+        case: rawCase.case,
+        fastify: 500,
+        next: rawCase.nextStatus,
+        status: "approved deviation",
+      });
+      baselineAndEqual(
+        { status: 500, text: "", body: {} },
+        await readState(FASTIFY_DB_URL),
+        await readState(NEXT_DB_URL),
+      );
+    }
   });
 }

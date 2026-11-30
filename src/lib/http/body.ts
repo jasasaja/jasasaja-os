@@ -1,15 +1,19 @@
 // SERVER-ONLY. Pembaca body JSON dengan batas yang sama dengan bodyLimit default
-// Fastify (1 MiB). Error yang dilempar memakai envelope 500 generik yang sama
-// dengan error handler Fastify untuk body kosong/rusak/terlampau besar.
+// Fastify (1 MiB). JSON kosong/rusak -> 400, body terlampau besar -> 413;
+// keduanya memakai kode VALIDATION_ERROR yang sudah ada (Keputusan C0).
 import { jsonApiError } from "./api-error.ts";
 import { RouteError } from "./route-error.ts";
 
 export const MAX_JSON_BODY_BYTES = 1048576;
 
+const VALIDATION_MESSAGE = "Periksa kembali data yang Anda kirim.";
+
 function invalidBodyError(): RouteError {
-  return new RouteError(
-    jsonApiError(500, "INTERNAL_ERROR", "Terjadi kesalahan. Silakan coba lagi."),
-  );
+  return new RouteError(jsonApiError(400, "VALIDATION_ERROR", VALIDATION_MESSAGE));
+}
+
+function oversizedBodyError(): RouteError {
+  return new RouteError(jsonApiError(413, "VALIDATION_ERROR", VALIDATION_MESSAGE));
 }
 
 export async function readJsonBody(request: Request): Promise<unknown> {
@@ -26,7 +30,7 @@ export async function readJsonBody(request: Request): Promise<unknown> {
       total += value.byteLength;
       if (total > MAX_JSON_BODY_BYTES) {
         await reader.cancel().catch(() => undefined);
-        throw invalidBodyError();
+        throw oversizedBodyError();
       }
       chunks.push(value);
     }

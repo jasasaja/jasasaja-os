@@ -21,6 +21,7 @@ const OWNER = "owner@example.com";
 const ITEMS = "/api/handbook/items";
 const ITEM = `/api/handbook/items/${ITEM_ID}`;
 const CHARSET = "application/json; charset=utf-8";
+const VALIDATION_MESSAGE = "Periksa kembali data yang Anda kirim.";
 
 const CONTENT = {
   purpose: [],
@@ -91,10 +92,10 @@ function versionRow() {
   return [VERSION_ID, ITEM_ID, 1, "Draft", CONTENT, null, null, CREATED, UPDATED];
 }
 
-async function assertGeneric500(response: Response): Promise<void> {
-  assert.equal(response.status, 500);
+async function assertBodyError(response: Response, status: 400 | 413): Promise<void> {
+  assert.equal(response.status, status);
   assert.deepEqual(await response.json(), {
-    error: { code: "INTERNAL_ERROR", message: "Terjadi kesalahan. Silakan coba lagi." },
+    error: { code: "VALIDATION_ERROR", message: VALIDATION_MESSAGE },
   });
 }
 
@@ -162,9 +163,10 @@ test("POST: wrong origin is 403 and non-JSON Content-Type is 415", async () => {
   });
 });
 
-test("POST: empty and malformed JSON use the Fastify 500 INTERNAL_ERROR envelope", async () => {
-  await assertGeneric500(await postItems(request("POST", ITEMS)));
-  await assertGeneric500(await postItems(request("POST", ITEMS, "{")));
+test("POST: empty and malformed JSON are 400 VALIDATION_ERROR (approved deviation from Fastify 500)", async () => {
+  await assertBodyError(await postItems(request("POST", ITEMS)), 400);
+  await assertBodyError(await postItems(request("POST", ITEMS, "")), 400);
+  await assertBodyError(await postItems(request("POST", ITEMS, "{")), 400);
 });
 
 test("POST: non-object JSON produces Fastify invalid_type details", async () => {
@@ -182,10 +184,26 @@ test("POST: non-object JSON produces Fastify invalid_type details", async () => 
   });
 });
 
-test("POST: oversized body is rejected before parsing with the Fastify 500 envelope", async () => {
-  const oversized = payload({ padding: "a".repeat(MAX_JSON_BODY_BYTES) });
-  assert.ok(Buffer.byteLength(oversized) > MAX_JSON_BODY_BYTES);
-  await assertGeneric500(await postItems(request("POST", ITEMS, oversized)));
+test("POST: oversized body is 413 without Content-Length and stops reading (approved deviation)", async () => {
+  const chunk = new TextEncoder().encode("a".repeat(65536));
+  let pulls = 0;
+  const body = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      pulls += 1;
+      controller.enqueue(chunk);
+    },
+  });
+  const oversizedRequest = new Request(`http://localhost:3100${ITEMS}`, {
+    method: "POST",
+    headers: { origin: ORIGIN, "content-type": "application/json" },
+    body,
+    ...({ duplex: "half" } as Record<string, unknown>),
+  });
+  assert.equal(oversizedRequest.headers.get("content-length"), null);
+  await assertBodyError(await postItems(oversizedRequest), 413);
+  assert.ok(pulls >= 1, "body must be read");
+  // Satu pull awal mengisi high-water mark; pull ke-17 melewati batas, lalu cancel.
+  assert.ok(pulls <= MAX_JSON_BODY_BYTES / chunk.byteLength + 2, `pulls=${pulls} must stop at the limit`);
 });
 
 test("POST: validation errors keep field/rule/message details", async () => {
