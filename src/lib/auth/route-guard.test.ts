@@ -21,7 +21,10 @@ function walk(dir: string): string[] {
   });
 }
 
-test("API routes default-deny: every non-allowlisted route.ts calls requireOwner", () => {
+const MUTATION_EXPORT =
+  /\bexport\s+(?:async\s+function|function|const)\s+(POST|PUT|PATCH|DELETE)\b/;
+
+test("API routes default-deny: requireOwner and same-origin on every mutation", () => {
   const routeFiles = walk(API_DIR)
     .filter((file) => path.basename(file) === "route.ts")
     .sort();
@@ -34,6 +37,13 @@ test("API routes default-deny: every non-allowlisted route.ts calls requireOwner
     if (ALLOWLIST.has(rel)) continue;
     const source = fs.readFileSync(file, "utf8");
     assert.match(source, /\brequireOwner\s*\(/, `${rel} must call requireOwner`);
+    if (MUTATION_EXPORT.test(source)) {
+      assert.match(
+        source,
+        /\bassertSameOriginJson\s*\(/,
+        `${rel} mutation exports must call assertSameOriginJson`,
+      );
+    }
   }
 
   for (const allowed of ALLOWLIST) assert.ok(seen.has(allowed), `allowlisted route missing: ${allowed}`);
