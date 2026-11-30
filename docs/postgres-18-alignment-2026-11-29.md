@@ -238,3 +238,17 @@ C2 (commit yang memuat laporan ini) menjadi entri teratas setelah commit dibuat;
 `git status --short` setelah C2: bersih (kecuali output status final yang dilaporkan di chat).
 
 **Catatan ADR-010:** dokumen ADR-010 tidak diedit pada task ini; amandemen menyusul setelah bukti CI GitHub tersedia.
+
+## Addendum 2026-11-30 (M8)
+
+Bagian ini **append-only**: teks laporan di atas tidak diubah. Bukti berikut adalah laporan pengguna M8 2026-11-30, dicatat apa adanya tanpa menjalankan pengujian ulang atau perintah ke Docker/Vercel/Neon dan tanpa mencetak secret, email, atau connection string.
+
+| Topik | Bukti lokal yang dilaporkan |
+|---|---|
+| Versi dan container | `jasasaja-os-dev-postgres` memakai `postgres:18-alpine`, **Up (healthy)**, **PostgreSQL 18.7** (mulai 2026-11-29 20:52 +07). |
+| Volume | Akar `jasasaja_os_dev_pgdata` hanya berisi direktori **`18`** (tidak ada sisa file Postgres 16). Urutan perintah penghapusan volume tidak terekam utuh di keluaran yang dilaporkan (satu percobaan terakhir menghasilkan error **"volume in use"** karena container sudah berjalan); kondisi akhir terverifikasi. |
+| Skema dan uji | Migrasi lokal **3/3**, **15 tabel**, indeks `handbook_item_versions_one_approved_uidx` ada, seed diterapkan, akun login awal **0**; `npm run test:full` = **118 pass / 0 fail / 0 skipped** terhadap database lokal versi 18. |
+| Salinan pengaman | Salinan pengaman Postgres 16 dibuat sebelum penghapusan volume: berkas dump di folder `backups/` (diabaikan git, checksum SHA256 tersimpan). Volume proyek lain `jasasaja-personal-os_jasasaja_pgdata` tidak disentuh. |
+| Efek samping | Image `alpine` terunduh lokal sebagai efek samping perintah baca-volume (tidak berbahaya). |
+
+**Status:** RISIKO versi **ditutup**; CI GitHub dilaporkan pengguna **118/118/0** (push `dad960d`, service `postgres:18-alpine`, nomor run tidak dilaporkan) dan deploy Vercel terbaru berstatus **Ready**. Status Deployment Protection dan rincian keputusan 415 ada pada Amandemen 2026-11-30 (2) di [`docs/adr/ADR-010-nextjs-app-router-migration.md`](./adr/ADR-010-nextjs-app-router-migration.md). Sign-off production **belum terpenuhi**.

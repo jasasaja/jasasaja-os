@@ -296,6 +296,60 @@ Karena Production Branch Vercel sementara = `feat/nextjs-migration`, **setiap pu
 
 **Koreksi 2026-11-29** — Amandemen ini mengoreksi tiga klaim pada commit `48e0a94`: (1) cakupan Preview **TIDAK dihapus** — keenam variabel masih tercentang Production dan Preview, sengaja dibiarkan pengguna; (2) isian "nama cookie" pada bukti ternyata berisi alamat situs, sehingga nama cookie ditulis **tidak dilaporkan** (atribut `Secure`, `HttpOnly`, `SameSite=Lax`, dan `Path=/` tidak diubah); (3) tanggal amandemen dan penyebutan terkait dikoreksi menjadi **2026-11-29**. Rujukan: commit `48e0a94`.
 
+## Amandemen 2026-11-30 (2) — S4.1 ditutup; keputusan 415 (M8)
+
+Rincian berikut adalah bukti dan keputusan pengguna M8 2026-11-30, ditulis apa adanya. Amandemen ini **hanya dokumentasi**: tidak menyatakan sign-off production terpenuhi, tidak menjalankan perintah ke Vercel/Neon/Docker, dan tidak mengubah status ADR lain.
+
+### a. Bukti yang dilaporkan pengguna
+
+| Topik | Bukti yang dilaporkan |
+|---|---|
+| CI GitHub pasca-S4.1 | Push `dad960d`: pengguna melaporkan run baru sukses, **tests 118 / pass 118 / skipped 0**, memakai service `postgres:18-alpine`; deploy Vercel terbaru berstatus **Ready**. Nomor run tidak dilaporkan. |
+| Database lokal | Container `jasasaja-os-dev-postgres` memakai `postgres:18-alpine`, **Up (healthy)**, **PostgreSQL 18.7** (mulai 2026-11-29 20:52 +07). Volume `jasasaja_os_dev_pgdata`: akar volume hanya berisi direktori **`18`** (tidak ada sisa file Postgres 16). Urutan perintah penghapusan volume tidak terekam utuh di keluaran yang dilaporkan (satu percobaan terakhir menghasilkan error **"volume in use"** karena container sudah berjalan); kondisi akhir terverifikasi. |
+| Migrasi dan uji lokal | Migrasi lokal **3/3**, **15 tabel**, indeks `handbook_item_versions_one_approved_uidx` ada, seed diterapkan, akun login awal **0**; `npm run test:full` = **118 pass / 0 fail / 0 skipped** terhadap database lokal versi 18. |
+| Salinan pengaman | Salinan pengaman Postgres 16 dibuat sebelum penghapusan volume: berkas dump di folder `backups/` (diabaikan git, checksum SHA256 tersimpan). Volume proyek lain `jasasaja-personal-os_jasasaja_pgdata` tidak disentuh. |
+| Efek samping | Image `alpine` terunduh lokal sebagai efek samping perintah baca-volume (tidak berbahaya). |
+| Deployment Protection | Pengguna melaporkan **"Require log in: Standard Protection"** di Vercel. Cakupan persisnya (apakah Preview saja atau juga deployment lain) tidak diverifikasi — **TO VERIFY**. |
+
+Keputusan **Opsi A** (naikkan lokal dan CI ke Postgres 18) disetujui pengguna dan sudah diterapkan di S4.1 pada commit `bc236e7` dan `dad960d`.
+
+### b. RISIKO ketidaksamaan versi Postgres
+
+**RISIKO ketidaksamaan versi Postgres = DITUTUP di lokal dan CI** (kini **18** di lokal, CI, dan Neon). Tes paritas Slice 2.1/3.1 yang lalu dijalankan pada Postgres **16**; sejak S4.1 dijalankan pada **18** dengan hasil **118/118/0**.
+
+### c. Keputusan 415 dan penyimpangan kontrak yang disetujui
+
+Untuk permintaan mutasi non-JSON, jalur Next memakai status **415** (`assertSameOriginJson`), berbeda dari Fastify yang menjawab **400**; pengguna menyetujui ini sebagai **penyimpangan yang dicatat**.
+
+| Kontrak | Fastify | Next | Status |
+|---|---|---|---|
+| Mutasi non-JSON | `400` | `415` (`assertSameOriginJson`) | **Disetujui sebagai penyimpangan yang dicatat** |
+| `X-CSRF-Token` | Dipakai | Tidak dipakai (Keputusan B) | **Disetujui sebagai penyimpangan yang dicatat** |
+
+### d. Tindak lanjut
+
+| # | Tindak lanjut | Status |
+|---:|---|---|
+| 1 | Naikkan versi `actions` di `ci.yml` | **Diusulkan** |
+| 2 | Selaraskan versi Postgres | **Selesai** |
+| 3 | Sediakan prosedur backup `pg_dump` 18 | **Diusulkan** — **TO VERIFY** |
+| 4 | Hapus data `[SEED]` sebelum data nyata | **Diusulkan** |
+| 5 | Verifikasi cakupan Deployment Protection | **Diusulkan** — **TO VERIFY** |
+
+### e. Syarat sign-off production — status per M8 2026-11-30
+
+| # | Syarat | Status | Bukti / catatan |
+|---:|---|---|---|
+| 1 | `Secure` di HTTPS | **Lulus** | Status ini hanya untuk syarat tersebut; bukan sign-off production. |
+| 2 | Nasib Learning (dimigrasi ke Next atau disembunyikan dari UI) | **Terbuka** | Belum diputuskan; Learning tetap ditunda. |
+| 3 | Klarifikasi lisensi komersial Vercel Hobby (anggaran Rp0 pada OD-002 lama) atau paket Pro | **Terbuka** | Hosting production final tetap bergantung pada klarifikasi ini. |
+| 4 | Mutasi Handbook/Projects (10 endpoint) dimigrasi atau dinonaktifkan sebelum data nyata | **Terbuka** | Data yang dipakai masih `[SEED]`. |
+| 5 | Strategi backup | **Terbuka** | Catatan: diperlukan klien `pg_dump` **versi 18**; prosedur backup `pg_dump` 18 tetap **TO VERIFY**. |
+| 6 | Kembalikan Production Branch ke `main` setelah merge | **Terbuka** | Tidak ada merge yang dilakukan pada amandemen ini. |
+| 7 | Cakupan variabel Preview dan label Sensitive | **Terbuka** | Deployment Protection dilaporkan pengguna aktif dengan **"Require log in: Standard Protection"**; cakupan persisnya (Preview saja atau deployment lain) **TO VERIFY**. |
+
+**Sign-off production keseluruhan: belum terpenuhi.**
+
 ## Keputusan
 
 - **Next.js App Router + TypeScript** sebagai satu aplikasi. Komponen React yang ada dipertahankan sedapat mungkin; halaman dipindah ke App Router (`app/`), dengan Server Components hanya bila tidak mengubah kontrak data dan perilaku auth.
