@@ -1,5 +1,5 @@
-// SERVER-ONLY. Skema baca Handbook (H1–H3, H6) dan skema mutasi H4/H5, disalin
-// apa adanya dari server/src/modules/handbook/routes.ts. H7/H8 tidak disalin.
+// SERVER-ONLY. Skema baca Handbook (H1–H3, H6) dan skema mutasi (H4/H5/H7/H8),
+// disalin apa adanya dari server/src/modules/handbook/routes.ts.
 import { z } from "zod";
 
 export const idParamSchema = z.object({
@@ -27,9 +27,8 @@ export function sanitizeSearchTerm(value: string): string {
   return value.replace(/[\\%_]/g, " ").replace(/\s+/g, " ").trim();
 }
 
-// SERVER-ONLY. Skema mutasi H4/H5, disalin apa adanya dari
-// server/src/modules/handbook/routes.ts. createVersionBodySchema dan
-// approveVersionBodySchema (H7/H8) sengaja TIDAK ikut disalin.
+// SERVER-ONLY. Skema mutasi H4/H5/H7/H8, disalin apa adanya dari
+// server/src/modules/handbook/routes.ts.
 export const handbookBlockSchema = z.object({
   type: z.string().trim().min(1, "Block type wajib diisi.").max(100, "Block type terlalu panjang."),
 }).passthrough();
@@ -87,9 +86,26 @@ export const updateItemBodySchema = z
     { message: "Minimal satu field harus diubah.", path: ["body"] },
   );
 
+// H7: konten baru selalu dibuat sebagai versi Draft append-only.
+export const createVersionBodySchema = z
+  .object({
+    contentJson: handbookContentJsonSchema,
+    changeNote: z.string().trim().max(500, "Change note maksimal 500 karakter.").optional(),
+  })
+  .strict();
+
+// H8: approve menargetkan ID versi (UUID), bukan nomor versi.
+export const approveVersionBodySchema = z
+  .object({
+    versionId: z.string().uuid("Version ID harus UUID yang valid."),
+  })
+  .strict();
+
 export type HandbookBlock = z.infer<typeof handbookBlockSchema>;
 export type SectionBlocks = z.infer<typeof sectionBlocksSchema>;
 export type ProvenanceLabel = z.infer<typeof provenanceLabelSchema>;
 export type HandbookContentJson = z.infer<typeof handbookContentJsonSchema>;
 export type CreateItemBody = z.infer<typeof createItemBodySchema>;
 export type UpdateItemBody = z.infer<typeof updateItemBodySchema>;
+export type CreateVersionBody = z.infer<typeof createVersionBodySchema>;
+export type ApproveVersionBody = z.infer<typeof approveVersionBodySchema>;

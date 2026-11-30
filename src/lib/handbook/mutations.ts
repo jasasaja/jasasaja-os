@@ -1,6 +1,6 @@
-// SERVER-ONLY. Mutasi H4/H5, disalin apa adanya dari
+// SERVER-ONLY. Mutasi Handbook (H4/H5/H7/H8), disalin apa adanya dari
 // server/src/modules/handbook/routes.ts. `db` SELALU diterima sebagai parameter.
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import {
   handbookCategories,
   handbookItemVersions,
@@ -9,7 +9,12 @@ import {
 import type { getDb } from "../../../server/src/modules/shared/core/db.ts";
 import { AppError } from "../../../server/src/modules/shared/core/errors.ts";
 import { toVersion } from "./mappers.ts";
-import type { CreateItemBody, UpdateItemBody } from "./schemas.ts";
+import type {
+  ApproveVersionBody,
+  CreateItemBody,
+  CreateVersionBody,
+  UpdateItemBody,
+} from "./schemas.ts";
 
 type HandbookDb = ReturnType<typeof getDb>["db"];
 
@@ -109,4 +114,122 @@ export async function updateItemMetadata(
   }
 
   return { data: updated };
+}
+
+// H7: kunci baris item agar penomoran versi tetap monoton bila ada dua request
+// bersamaan. Urutan statement mengikuti Fastify persis.
+export async function createVersion(
+  db: HandbookDb,
+  id: string,
+  body: CreateVersionBody,
+) {
+  const version = await db.transaction(async (tx) => {
+    const itemRows = await tx
+      .select({ id: handbookItems.id })
+      .from(handbookItems)
+      .where(eq(handbookItems.id, id))
+      .limit(1)
+      .for("update");
+    if (!itemRows[0]) {
+      throw new AppError(404, "NOT_FOUND", "Item handbook tidak ditemukan.");
+    }
+
+    const maxRows = await tx
+      .select({ maxVersion: sql<number>`coalesce(max(${handbookItemVersions.version}), 0)` })
+      .from(handbookItemVersions)
+      .where(eq(handbookItemVersions.handbookItemId, id));
+
+    const nextVersion = Number(maxRows[0]?.maxVersion ?? 0) + 1;
+
+    const rows = await tx
+      .insert(handbookItemVersions)
+      .values({
+        handbookItemId: id,
+        version: nextVersion,
+        status: "Draft",
+        contentJson: body.contentJson,
+        changeNote: body.changeNote,
+        createdAt: sql`now()`,
+        updatedAt: sql`now()`,
+      })
+      .returning();
+
+    await tx
+      .update(handbookItems)
+      .set({ updatedAt: sql`now()` })
+      .where(eq(handbookItems.id, id));
+
+    return rows[0];
+  });
+
+  return { data: toVersion(version) };
+}
+
+// H8: lock item menyerialkan approval; partial unique index di migrasi menjadi
+// backstop jika ada writer lain di luar endpoint ini.
+export async function approveVersion(
+  db: HandbookDb,
+  id: string,
+  body: ApproveVersionBody,
+) {
+  const approved = await db.transaction(async (tx) => {
+    const itemRows = await tx
+      .select({ id: handbookItems.id })
+      .from(handbookItems)
+      .where(eq(handbookItems.id, id))
+      .limit(1)
+      .for("update");
+    if (!itemRows[0]) {
+      throw new AppError(404, "NOT_FOUND", "Item handbook tidak ditemukan.");
+    }
+
+    const targetRows = await tx
+      .select()
+      .from(handbookItemVersions)
+      .where(
+        and(
+          eq(handbookItemVersions.id, body.versionId),
+          eq(handbookItemVersions.handbookItemId, id),
+        ),
+      )
+      .limit(1);
+    const target = targetRows[0];
+    if (!target) {
+      throw new AppError(404, "NOT_FOUND", "Versi handbook tidak ditemukan pada item ini.");
+    }
+    if (target.status !== "Draft") {
+      throw new AppError(409, "CONFLICT", "Hanya versi Draft yang dapat disetujui.");
+    }
+
+    // Turunkan standar lama lebih dulu agar partial unique index tidak bentrok.
+    await tx
+      .update(handbookItemVersions)
+      .set({ status: "Deprecated", updatedAt: sql`now()` })
+      .where(
+        and(
+          eq(handbookItemVersions.handbookItemId, id),
+          eq(handbookItemVersions.status, "Approved"),
+          sql`${handbookItemVersions.id} <> ${body.versionId}`,
+        ),
+      );
+
+    const rows = await tx
+      .update(handbookItemVersions)
+      .set({
+        status: "Approved",
+        approvedAt: sql`now()`,
+        updatedAt: sql`now()`,
+      })
+      .where(eq(handbookItemVersions.id, body.versionId))
+      .returning();
+
+    await tx
+      .update(handbookItems)
+      .set({ updatedAt: sql`now()` })
+      .where(eq(handbookItems.id, id));
+
+    return rows[0];
+  });
+
+  return { data: toVersion(approved) };
 }
