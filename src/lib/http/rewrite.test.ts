@@ -19,6 +19,7 @@ test("dev rewrite excludes migrated prefixes but keeps lookalikes proxied", () =
     "/api/projects": false,
     "/api/projects/00000000-0000-4000-8000-000000000005": false,
     "/api/projects/00000000-0000-4000-8000-000000000005/milestones": false,
+    "/api/projects/00000000-0000-4000-8000-000000000005/milestones/00000000-0000-4000-8000-000000000006": false,
     "/api/projects/00000000-0000-4000-8000-000000000005/tasks": false,
     "/api/healthx": true,
     "/api/handbookx": true,
