@@ -425,6 +425,47 @@ Seluruh **delapan endpoint Handbook kini memiliki padanan Next** (H1–H8), teta
 
 **OD-002 (migrasi) = Decided sebagian tetap berlaku**; hosting production final masih **TO VERIFY** (termasuk uji endpoint pooled Neon). **Sign-off production keseluruhan: belum terpenuhi.**
 
+## Amandemen 2026-12-01 — bukti tulis Handbook di lokal dan staging
+
+Amandemen ini **hanya dokumentasi**: mencatat bukti uji tulis Handbook di lokal dan staging apa adanya berdasarkan laporan pengguna 2026-12-01. Tidak menyatakan sign-off production terpenuhi, tidak menjalankan perintah ke Vercel/Neon/Docker, tidak mengubah status ADR lain, dan tidak memberi izin implementasi, deploy, push, merge, rebase, reset, amend, atau perubahan pada `main`/tag. Rincian sebelumnya tetap tercatat pada Amandemen 2026-11-30 (4); penandaan `TO VERIFY` untuk risiko pooler Neon digantikan oleh butir b di bawah.
+
+### a. Bukti yang dilaporkan pengguna (apa adanya)
+
+- **Push dan CI pasca-push:** commit `a2e3c15` sudah ada di origin (`git push` menjawab "Everything up-to-date"). Pengguna melaporkan tests **185 / pass 185 / fail 0 / skipped 0**, durasi **22089 ms**. Nomor run CI: `[CI #7: Pull request #1 opened by jasasaja]`.
+- **Deploy Vercel teratas:** berstatus **Ready**, dilaporkan sebagai:
+
+  ```
+  [docs: tutup Slice 2.3 di ADR-010
+  Ready
+  35s
+  Production
+  a2e3c15
+  feat/nextjs-migration
+  12h ago
+  github/jasasaja ]
+  ```
+
+- **Uji lokal** (browser Brave, sesi owner Better Auth nyata, database lokal Postgres 18): Uji A — objek kosong `400 VALIDATION_ERROR`, non-JSON `415 VALIDATION_ERROR`, JSON rusak `400 VALIDATION_ERROR` (sebelum C0 sebesar `500`). Uji B — kategori `200` (2), buat item `201`, versi baru `201` (versi ke-2), approve `200 Approved`, detail `200` (versi aktif 2 `Approved`). Database lokal: 1 akun di tabel `user`, semuanya owner; 1 item uji `[UJI-LOKAL]`; 6 sesi.
+- **Pengamatan penolakan non-owner:** login dari akun Google pribadi (bukan owner) di Firefox pada `localhost:3100/api/auth/google/start` ditolak dengan pesan "Akun ini tidak memiliki akses."; tidak ada baris akun baru di tabel `user`.
+- **Uji staging** (`https://jasasaja-os.vercel.app`, Brave, sesi owner): `/api/auth/me` `200` dengan `csrfToken` null. Alur berurutan: buat item `201` (2151 ms pada permintaan pertama, diduga cold start fungsi/Neon), versi baru `201` (versi ke-2), approve `200 Approved`, detail `200` (versi aktif 2 `Approved`). Uji bersamaan (SATU percobaan, bukan 20 iterasi): dua approve untuk dua Draft berbeda pada satu item → `200` dan `200`; status akhir `["Approved","Deprecated","Draft"]` (tepat satu `Approved`).
+- **Pembersihan data uji staging:** data uji `[UJI-STAGING]` (2 item) dibersihkan lewat SQL dalam transaksi — **sudah** (sisa data kembali seed: 2 item, 2 versi).
+
+### b. Status risiko pooler Neon
+
+Transaksi + `FOR UPDATE` terbukti **BEKERJA** pada endpoint pooled di staging pada **SATU percobaan uji asap** (dua approve bersamaan, `200`/`200`, tepat satu `Approved`). Ini **BUKAN** bukti konkurensi menyeluruh (bukti 20 iterasi hanya pada Postgres lokal 18 melalui harness) dan **tidak menjamin** dua permintaan benar-benar bertabrakan pada percobaan tunggal. Status "TO VERIFY" diubah menjadi **diverifikasi (uji asap staging); bukti menyeluruh tetap hanya lokal**.
+
+### c. Sign-off butir 4 (mutasi)
+
+Handbook **4 dari 4** mutasi selesai (H4, H5, H7, H8). Enam mutasi Projects (P3, P4, P6, P7, P9, P10) **belum**, sehingga total **4 dari 10**. Butir lain tidak berubah. **Sign-off production tetap belum terpenuhi.**
+
+### d. Catatan operasional
+
+Cold start **±2 detik** pada permintaan pertama (fungsi + Neon Free scale-to-zero).
+
+### e. Catatan kebiasaan
+
+Uji data tulis lewat **Snippets DevTools**; browser pribadi dan browser owner **dipisah**.
+
 ## Keputusan
 
 - **Next.js App Router + TypeScript** sebagai satu aplikasi. Komponen React yang ada dipertahankan sedapat mungkin; halaman dipindah ke App Router (`app/`), dengan Server Components hanya bila tidak mengubah kontrak data dan perilaku auth.
