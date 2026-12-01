@@ -466,6 +466,46 @@ Cold start **±2 detik** pada permintaan pertama (fungsi + Neon Free scale-to-ze
 
 Uji data tulis lewat **Snippets DevTools**; browser pribadi dan browser owner **dipisah**.
 
+## Amandemen 2026-12-01 (2) — Slice 3.2 ditutup
+
+Amandemen ini **hanya dokumentasi**: menutup Slice 3.2 (mutasi project/milestone P3/P4/P6/P7) berdasarkan bukti yang dijalankan pada branch `feat/nextjs-migration`. Tidak menyatakan sign-off production terpenuhi, tidak menjalankan perintah ke Vercel/Neon/Docker, tidak mengubah status ADR lain, dan tidak memberi izin implementasi sub-slice berikutnya. Rincian penuh: [`docs/nextjs-slice-3-2-report-2026-12-01.md`](../nextjs-slice-3-2-report-2026-12-01.md).
+
+### a. Bukti penutupan
+
+| Topik | Bukti |
+|---|---|
+| C1 `bf19841` | Ekstraksi skema dan `createProject`/`updateProject`/`createMilestone`/`updateMilestone` ke `src/lib/projects/`; `db` selalu parameter, mapper/query existing dipakai ulang, **belum dipakai route**; tes db-mock 12/12/0/0; `test:full` 197/197/0/0 |
+| C2 `fc09d63` | Empat Route Handler Next aktif (P3/P4/P6/P7) dengan urutan guard yang ditentukan; tes Route Handler 13/13/0/0; `test:full` 210/210/0/0; curl tanpa cookie `401 UNAUTHENTICATED` pada keempat mutasi |
+| C3 `a763c9b` | Harness paritas dua scratch DB nyata dari SQL migrasi yang sama + laporan memakai `docs/report-template.md`; 15/15/0/0 pada tiap TZ; `test:full` 225/225/0/0 |
+| C4 | Amandemen ini dan catatan ringkas M12 di `docs/adr-status.md`; tidak ada perubahan kode |
+| Catatan keamanan | Urutan Next: `requireOwner` → `assertSameOriginJson` → `await params` → `readJsonBody` → validasi params → validasi body → fungsi hasil ekstraksi. `X-CSRF-Token` tetap hanya untuk Fastify (Keputusan B); `route-guard.test.ts` default-deny lolos tanpa penambahan allowlist. Kode aplikasi membaca/menulis kolom `date` hanya lewat Drizzle; `pg` mentah hanya di harness. Tidak ada secret, email, atau cookie yang dicetak; DB scratch dibuat dan dihapus harness |
+| Verifikasi akhir C3 | `npm run test:full` **225 tests / 225 pass / 0 fail / 0 skipped**; `typecheck`, `lint`, `build`, `build:next`, `git diff --check` lulus |
+
+### b. Kontrak yang dikunci untuk P3/P4/P6/P7
+
+- Sukses P3/P6 `201`, P4/P7 `200`; envelope `{ data }` dan urutan field identik dengan Fastify. Validasi `400 VALIDATION_ERROR` dengan `details` `field/rule/message`; `404 NOT_FOUND` — `"Project tidak ditemukan."` / `"Milestone tidak ditemukan pada project ini."`; body `{}` pada PATCH ditolak dengan `Minimal satu field harus diubah.` sebelum query apa pun.
+- `calendarDateSchema` + `toDateValue`: tanggal kalender `YYYY-MM-DD` ditulis ke kolom `date` lewat Drizzle; respons `YYYY-MM-DD` atau `null`. Tidak ada pergeseran satu hari pada TZ system, `Asia/Jakarta`, dan `America/Los_Angeles` untuk `2026-01-01`, `2026-12-31`, dan `2028-02-29` (10 pemeriksaan literal pada respons Drizzle dan `::text`/`to_char` di kedua DB).
+- P3 default `status: "Planned"`, `description: null`, child `0`; P6 default `status: "Planned"`, `targetDate: null`; P4 menghitung ulang `milestoneCount`/`taskCount`; P7 `targetDate: null` menghapus tanggal; `now()` dipakai untuk timestamp. Tidak ada transaksi/`FOR UPDATE` pada keempat endpoint, mengikuti Fastify.
+- Paritas **24/24 kasus** identik pada status, body ter-parse, **teks JSON mentah** setelah marker `id`/`createdAt`/`updatedAt` (formatnya divalidasi lebih dulu), dan keadaan dua scratch DB yang dibandingkan persis; marker identik di ketiga TZ.
+- `next.config.ts` tidak diubah: prefiks `projects` sudah dikecualikan sebelumnya, dan `rewrite.test.ts` hanya menambah kasus path .../milestones/<uuid>. Tidak ada dependency baru; `server/**`, Vite, auth, skema/migrasi/seed, UI, CI, `.env*`, docker, P9/P10, dan Learning tidak disentuh.
+
+### c. Penyimpangan yang dicatat
+
+| Kontrak | Fastify | Next | Status |
+|---|---|---|---|
+| Mutasi non-JSON | `400` | `415` (`assertSameOriginJson`) | **Disetujui** pada amandemen 2026-11-30 (2) |
+| JSON rusak / body kosong | `500 INTERNAL_ERROR` | `400 VALIDATION_ERROR` | **Disetujui** pada C0 (kode existing, tanpa `ApiErrorCode` baru) |
+| Body >1 MiB | `500 INTERNAL_ERROR` | `413 VALIDATION_ERROR` | **Disetujui** pada C0 (kode existing, tanpa `ApiErrorCode` baru) |
+| `X-CSRF-Token` | Dipakai | Tidak dipakai | **Disetujui** (Keputusan B) |
+
+Lima penyimpangan transport tercatat apa adanya pada marker `PROJECTS_MUTATION_DEVIATIONS` dan laporan Slice 3.2; tidak dinormalisasi untuk menyembunyikan perbedaan status, dan Fastify tidak diubah.
+
+### d. Dampak pada butir sign-off yang terbuka
+
+Mutasi Projects **4 dari 6** selesai (P3, P4, P6, P7); P9/P10 (task) menyusul di Slice 3.3. Total mutasi Handbook + Projects kini **8 dari 10**. Keempat endpoint mutasi Projects sudah aktif di Next, tetapi **belum dipanggil UI**, sehingga Keputusan B belum teruji lewat UI untuk mutasi ini. Syarat sign-off production butir 4 tetap **Terbuka** — dua mutasi Projects belum dimigrasi atau dinonaktifkan sebelum data bisnis nyata. Butir 2 (Learning), 3 (lisensi hosting), 5 (`pg_dump` 18), 6 (Production Branch ke `main`), dan 7 (cakupan Deployment Protection) tidak berubah dari amandemen sebelumnya.
+
+**OD-002 (migrasi) = Decided sebagian tetap berlaku**; hosting production final masih **TO VERIFY**. **Sign-off production keseluruhan: belum terpenuhi.**
+
 ## Keputusan
 
 - **Next.js App Router + TypeScript** sebagai satu aplikasi. Komponen React yang ada dipertahankan sedapat mungkin; halaman dipindah ke App Router (`app/`), dengan Server Components hanya bila tidak mengubah kontrak data dan perilaku auth.
