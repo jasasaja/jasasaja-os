@@ -1,3 +1,4 @@
+import { attachDatabasePool } from "@vercel/functions";
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 
@@ -26,6 +27,8 @@ export function getDb(): DatabaseConnection {
       connectionString: databaseUrl,
       max: 5,
     });
+
+    attachDatabasePool(pool);
 
     pool.on("error", (error) => {
       console.error("Unexpected PostgreSQL pool error", {

@@ -15,6 +15,13 @@
       "when": 1795619599041,
       "tag": "0001_add_sessions",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795855319335,
+      "tag": "0002_fair_vindicator",
+      "breakpoints": true
     }
   ]
 }
